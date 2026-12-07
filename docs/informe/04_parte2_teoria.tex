@@ -1,0 +1,457 @@
+\section{Parte 2: oráculo ruidoso y presupuesto de consultas}
+\label{sec:parte2}
+
+\begin{enunafrase}
+Ahora no conocemos el modelo: solo podemos preguntarle al oráculo, cada
+pregunta cuesta y la respuesta trae ruido. El problema deja de ser <<cómo
+calcular>> y pasa a ser <<en qué gastar las preguntas>>.
+\end{enunafrase}
+
+\subsection{Diferencias respecto a la Parte 1}
+
+En la práctica nadie nos entrega los $S_o$ ni los $R_i$. Lo único posible es
+\textbf{consultar}: se elige una configuración $c$, el oráculo toma una
+instancia al azar y responde 1 (correcta) o 0 (incorrecta). En el simulador
+(\texttt{OraculoRuidoso}, \archivo{codigo/ruidoso.py}) la respuesta sale del
+modelo de la Parte~1 más un ruido de generación:
+\begin{itemize}
+  \item si $c$ resuelve la instancia sorteada, responde 1 con probabilidad
+    $1-\varepsilon$ (el modelo a veces falla lo que <<debería>> acertar);
+  \item si no la resuelve, responde 1 con probabilidad $\delta$ (a veces
+    acierta de casualidad).
+\end{itemize}
+Como la instancia se sortea uniformemente, la probabilidad de un 1 es
+\begin{equation}\label{eq:pc}
+  p_c\;=\;(1-\varepsilon)\,\Acc(c)+\delta\,\bigl(1-\Acc(c)\bigr)
+     \;=\;\delta+(1-\varepsilon-\delta)\,\Acc(c).
+\end{equation}
+La segunda forma muestra que, mientras $\varepsilon+\delta<1$, el ruido
+\textbf{no cambia el orden} de las configuraciones; solo \textbf{encoge las
+diferencias} entre ellas por el factor $1-\varepsilon-\delta$. Cada consulta
+es una moneda con probabilidad $p_c$ de salir 1.
+
+\textbf{Supuesto de independencia.} Tomamos $\varepsilon,\delta\in[0,1]$ y
+suponemos que cada consulta sortea su instancia (con reemplazo) y su ruido
+sin depender de las consultas anteriores. Así, las respuestas de una misma
+configuración son monedas independientes con la misma probabilidad $p_c$.
+Sobre este oráculo valen las cotas del reparto uniforme y de
+\emph{Sequential Halving}. La eliminación sucesiva del enunciado consulta
+instancias \emph{distintas} dentro de cada ronda, que es otro muestreo: para
+ella solo contamos consultas, no damos cota de error.
+
+\begin{definicion}[Problema con oráculo ruidoso]\label{def:parte2}
+\textbf{Tamaño de la entrada:} $|\C|$ (aquí sí: las configuraciones son una
+lista explícita de <<brazos>>), el presupuesto $B$ y el número de instancias
+$n$.\\
+\textbf{Entrada:} el conjunto $\C$, acceso al oráculo de consultas y un
+presupuesto $B$.\\
+\textbf{Salida:} una asignación de $m_c$ consultas a cada configuración, con
+$\sum_{c\in\C}m_c\le B$, y una configuración elegida $\hat c$. La asignación
+puede decidirse sobre la marcha, mirando las respuestas anteriores.\\
+\textbf{Objetivo de identificación:} maximizar la probabilidad de que
+$\hat c$ sea una de las mejores, $\Pr[\hat c\in\argmax_c p_c]$. Cuando la
+mejor es única la llamamos $c^*$ y el objetivo es $\Pr[\hat c=c^*]$.\\
+\textbf{Objetivo alterno (distinto):} minimizar el \emph{arrepentimiento
+simple} esperado $\mathbb{E}[p^*-p_{\hat c}]$, con $p^*=\max_c p_c$.
+\end{definicion}
+
+Llamamos \textbf{brecha} de una configuración a $\Delta_c=p^*-p_c$. Entre
+las que no son óptimas ($\Delta_c>0$; suponemos que hay al menos una),
+$\Delta_{\min}$ es la menor brecha y $\Delta_{\max}$ la mayor.
+
+\paragraph{Relación entre los dos objetivos.} Si $c^*$ es única,
+\[
+  \Delta_{\min}\cdot\Pr[\hat c\ne c^*]\;\le\;
+  \mathbb{E}[p^*-p_{\hat c}]\;\le\;\Delta_{\max}\cdot\Pr[\hat c\ne c^*],
+\]
+así que una probabilidad de error pequeña \emph{garantiza} un
+arrepentimiento pequeño. Al revés no: un algoritmo puede <<fallar>> casi
+siempre eligiendo la segunda mejor, que es casi igual de buena, y tener
+mucha probabilidad de error con muy poco arrepentimiento. Y entre dos
+algoritmos, el que se equivoca menos veces no es necesariamente el de menor
+arrepentimiento: depende de \emph{hacia cuál} se equivoca. Por eso en los
+experimentos reportamos las dos medidas.
+
+\subsection{Improcedencia del análisis de NP-dureza en esta parte}
+\label{sec:no-np}
+
+\begin{enumerate}
+  \item \textbf{El cómputo ya no es el problema.} Con $\C$ dado como lista,
+    recorrerla es lineal en el tamaño de la entrada. Si conociéramos los
+    $p_c$, elegir el mayor costaría $O(|\C|)$. Todos los algoritmos de esta
+    parte son polinomiales en $|\C|$ y $B$. La explosión exponencial de la
+    Parte~1 venía de que $\C$ estaba \emph{implícito}; aquí ya se pagó.
+  \item \textbf{El recurso escaso son las consultas.} Cada consulta es una
+    generación en GPU. Lo que limita no es el tiempo de CPU sino cuántas
+    monedas se pueden lanzar.
+  \item \textbf{La dificultad es estadística.} Con $s$ lanzamientos, la
+    proporción observada se desvía de $p_c$ en el orden de $1/\sqrt{s}$.
+    Para distinguir dos configuraciones separadas por una brecha $\Delta$,
+    cuando sus probabilidades no están pegadas a 0 ni a 1 (el caso difícil,
+    y el nuestro), hacen falta del orden de $1/\Delta^2$ consultas en cada
+    una. Eso no lo arregla un algoritmo más ingenioso: es un límite de
+    información. Brechas pequeñas $\Rightarrow$ muchas consultas.
+\end{enumerate}
+Por eso la medida natural aquí es la \textbf{complejidad de muestreo}
+(cuántas consultas se necesitan para alcanzar cierta probabilidad de
+acierto), y las <<cotas>> son probabilidades de error en función de $B$ y de
+las brechas. La NP-dureza del proyecto es la de la Parte~1
+(sección~\ref{sec:reduccion}).
+
+% ---------------------------------------------------------------------------
+\subsection{Algoritmo de referencia: reparto uniforme}
+\label{sec:uniforme}
+
+\begin{algorithm}[h]
+\caption{Reparto uniforme (Algoritmo 2.4.1 del enunciado)}
+\begin{algorithmic}[1]
+\State $s\gets\lfloor B/|\C|\rfloor$
+\For{cada $c\in\C$} consultar $s$ veces y calcular $\hat p_c=$ aciertos$/s$
+\EndFor
+\State \Return $\hat c=\argmax_c\hat p_c$ \Comment{empates al azar}
+\end{algorithmic}
+\end{algorithm}
+
+Suponemos $B\ge|\C|$, para que $s\ge1$ y los promedios existan. (Con
+$B<|\C|$ nuestro código deja a todas en cero aciertos y elige al azar.)
+
+\paragraph{Función de eficiencia.} Hace exactamente $|\C|\cdot s\le B$
+consultas, y el cómputo es sumar $B$ respuestas y recorrer $|\C|$
+promedios: $T(|\C|,B)=O(B+|\C|)$.
+
+\begin{proposicion}[Cota de error del reparto uniforme]\label{prop:uniforme}
+Si $c^*$ es única y cada configuración recibe $s\ge1$ consultas
+independientes,
+\[
+  \Pr[\hat c\ne c^*]\;\le\;\sum_{c\ne c^*}e^{-s\,\Delta_c^2}.
+\]
+\end{proposicion}
+\begin{proof}
+\emph{Paso 1 (un rival).} Fijemos $c\ne c^*$. Sean $X_1,\dots,X_s$ las
+respuestas de $c$ y $Y_1,\dots,Y_s$ las de $c^*$: $2s$ variables
+independientes con valores en $\{0,1\}$. La diferencia de promedios es
+\[
+  D\;=\;\hat p_c-\hat p_{c^*}\;=\;\sum_{t=1}^{s}\frac{X_t}{s}+\sum_{t=1}^{s}\frac{-Y_t}{s},
+\]
+una suma de $2s$ variables independientes, cada una dentro de un intervalo
+de longitud $1/s$, con $\mathbb{E}[D]=p_c-p_{c^*}=-\Delta_c$.
+
+\emph{Paso 2 (Hoeffding).} Para una suma $D$ de variables independientes,
+la $t$-ésima en un intervalo de longitud $\ell_t$, la desigualdad de
+Hoeffding dice $\Pr[D-\mathbb{E}D\ge\lambda]\le\exp(-2\lambda^2/\sum_t
+\ell_t^2)$. Aquí $\sum_t\ell_t^2=2s\cdot(1/s)^2=2/s$. Para que $c$ le gane
+(o empate) a $c^*$ se necesita $D\ge 0$, es decir, $D-\mathbb{E}D\ge
+\Delta_c$:
+\[
+  \Pr[\hat p_c\ge\hat p_{c^*}]\;\le\;\exp\Bigl(-\frac{2\Delta_c^2}{2/s}\Bigr)
+  \;=\;e^{-s\,\Delta_c^2}.
+\]
+
+\emph{Paso 3 (cota de la unión).} Si $\hat c\ne c^*$, algún $c\ne c^*$ tuvo
+$\hat p_c\ge\hat p_{c^*}$. La probabilidad de que ocurra al menos uno de esos
+eventos es a lo sumo la suma de sus probabilidades.
+\end{proof}
+
+\paragraph{Interpretación de la cota.} Cada término es a lo sumo
+$e^{-s\Delta_{\min}^2}$, así que la suma no pasa de
+$(|\C|-1)\,e^{-s\Delta_{\min}^2}$. Para garantizar un error de a lo sumo
+$\eta$ basta
+\[
+  s\;\ge\;\frac{\ln\bigl((|\C|-1)/\eta\bigr)}{\Delta_{\min}^2}
+  \qquad\text{en \emph{todas} las configuraciones, o sea}\qquad
+  B\;\approx\;\frac{|\C|\,\ln(|\C|/\eta)}{\Delta_{\min}^2}.
+\]
+La brecha más pequeña fija qué tan rápido cae la cota al crecer $s$.
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+  \item Con $s$ pequeño la varianza es alta. Con evaluación todo o nada y
+    $s=1$, cada configuración muestra 0\,\% o 100\,\%: muchas buenas quedan
+    en 0 por puro ruido y varias mediocres quedan en 100.
+  \item Gasta lo mismo en una configuración claramente mala que en las dos
+    que se disputan el primer lugar. Las consultas que de verdad hacen falta
+    son las del final de la carrera, y el reparto uniforme no las prioriza.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{Eliminación sucesiva (\emph{Successive Halving})}
+\label{sec:eliminacion}
+
+\begin{algorithm}[h]
+\caption{Eliminación sucesiva (Algoritmo 2.4.2 del enunciado)}
+\label{alg:eliminacion}
+\begin{algorithmic}[1]
+\State $\C_0\gets\C$;\quad $r\gets0$
+\While{$|\C_r|>1$}
+  \State $n_r\gets\min(n_0\cdot2^r,\ n)$
+  \State evaluar cada $c\in\C_r$ en $n_r$ instancias distintas elegidas al azar
+  \State $\C_{r+1}\gets$ la mejor mitad de $\C_r$, con $|\C_{r+1}|=\lfloor|\C_r|/2\rfloor$
+  \State $r\gets r+1$
+\EndWhile
+\State \Return la única configuración de $\C_r$
+\end{algorithmic}
+\end{algorithm}
+
+La idea: una ronda barata basta para descartar a las claramente malas; las
+consultas ahorradas se concentran en las que siguen vivas, que son cada vez
+menos y más parecidas entre sí.
+
+\begin{lema}[Número de rondas]\label{lema:rondas}
+El algoritmo evalúa exactamente $R=\lfloor\log_2|\C|\rfloor$ rondas.
+\end{lema}
+\begin{proof}
+Dividir entre 2 con piso $r$ veces seguidas es lo mismo que dividir entre
+$2^r$ con piso una vez: $|\C_r|=\lfloor|\C|/2^r\rfloor$. Sea
+$R=\lfloor\log_2|\C|\rfloor$, es decir, $2^R\le|\C|<2^{R+1}$.
+\begin{itemize}
+  \item Para $r<R$: $|\C|/2^r\ge2^R/2^r\ge2$, luego $|\C_r|\ge2$ y la ronda
+    $r$ se evalúa.
+  \item Para $r=R$: $1\le|\C|/2^R<2$, luego $|\C_R|=1$ y el algoritmo se
+    detiene.
+\end{itemize}
+Se evalúan las rondas $r=0,1,\dots,R-1$: exactamente $R$.
+\end{proof}
+
+\paragraph{Condición de factibilidad.} Tomamos $n_0\ge1$ entero y
+$|\C|\ge2$ (con una sola configuración $R=0$ y no hay nada que evaluar). La
+última ronda evaluada es la $R-1$ y usa $n_0\cdot2^{R-1}$ instancias distintas. Como solo existen $n$, se
+necesita
+\[
+  n_0\cdot2^{R-1}\le n .
+\]
+Si no se cumple, la línea 3 recorta $n_r$ a $n$.
+
+\paragraph{Función de eficiencia (en consultas).} Mientras se cumpla la
+factibilidad, la ronda $r$ consume $|\C_r|\cdot n_0\,2^r$ consultas, y como
+$|\C_r|\le|\C|/2^r$, cada ronda consume a lo sumo $|\C|\cdot n_0$:
+\begin{equation}\label{eq:T-eliminacion}
+  T(|\C|,n_0)\;=\;\sum_{r=0}^{R-1}\Bigl\lfloor\frac{|\C|}{2^r}\Bigr\rfloor n_0\,2^r
+  \;\le\;|\C|\cdot n_0\cdot\lfloor\log_2|\C|\rfloor\;=\;O(n_0\,|\C|\log|\C|).
+\end{equation}
+No depende de $n$. El valor exacto sale de que
+$2^r\lfloor|\C|/2^r\rfloor=|\C|-(|\C|\bmod2^r)$:
+\begin{equation}\label{eq:T-exacta}
+  T(|\C|,n_0)\;=\;n_0\Bigl(R\,|\C|-\sum_{r=0}^{R-1}\bigl(|\C|\bmod2^r\bigr)\Bigr).
+\end{equation}
+Lo que se <<pierde>> respecto a la cota son los residuos: las
+configuraciones que el piso deja por fuera.
+
+Si la factibilidad no se cumple, la cuenta exacta con recorte es
+\begin{equation}\label{eq:T-recorte}
+  T(|\C|,n_0,n)\;=\;\sum_{r=0}^{R-1}\Bigl\lfloor\frac{|\C|}{2^r}\Bigr\rfloor
+  \min\bigl(n_0\,2^r,\;n\bigr),
+\end{equation}
+que ahora sí depende de $n$ y sigue sin superar $|\C|\,n_0\,R$. Como
+política de la Parte~2, el algoritmo es admisible para un presupuesto $B$
+cuando $T\le B$.
+
+\paragraph{Cálculo para la instancia base ($|\C|=144$, $n_0=1$, $n=150$).}
+$2^7=128\le144<256$, luego $R=7$. Factibilidad: $n_6=64\le150$. Se cumple.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Ronda $r$ & $|\C_r|$ & $n_r$ & Consultas\\
+\midrule
+0 & 144 & 1 & 144\\
+1 & 72 & 2 & 144\\
+2 & 36 & 4 & 144\\
+3 & 18 & 8 & 144\\
+4 & 9 & 16 & 144\\
+5 & 4 & 32 & 128\\
+6 & 2 & 64 & 128\\
+\midrule
+Total & & & \textbf{976}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Con la ecuación~\eqref{eq:T-exacta}: $144\bmod2^r=0$ para $r\le4$ y vale 16
+para $r=5$ y $r=6$ (al pasar de 9 a 4 el piso descarta <<media>>
+configuración), así que $T=7\cdot144-32=976$. La cota da $144\cdot1\cdot7=
+1008$ y la evaluación exhaustiva $144\cdot150=21\,600$: la eliminación
+sucesiva usa el \textbf{4,5\,\%} de las consultas del exhaustivo. La función
+\texttt{plan\_eliminacion} reproduce la tabla y las pruebas automáticas la
+comparan fila por fila.
+
+\begin{ojo}
+Que gaste 22 veces menos no significa que acierte igual. Con $n_0=1$ la
+primera ronda decide con \emph{una} consulta por configuración: la mitad que
+sobrevive se elige casi a la suerte. Qué tan seguido se pierde ahí la mejor
+es una pregunta experimental (sección~\ref{sec:exp2}).
+\end{ojo}
+
+\subsubsection{Versión de presupuesto fijo y su garantía}
+
+El algoritmo~\ref{alg:eliminacion} gasta lo que le toque según $n_0$. La
+versión que tiene garantía conocida recibe $B$ y lo reparte
+(\texttt{sequential\_halving} en el código): usa
+$L=\lceil\log_2|\C|\rceil$ rondas; en la ronda $r$ cada sobreviviente
+recibe $t_r=\lfloor B/(|\C_r|\,L)\rfloor$ consultas \emph{nuevas} (lo
+observado en rondas anteriores no se reutiliza) y se conserva la mejor
+mitad, redondeando hacia arriba.
+
+\begin{teorema}[Karnin, Koren y Somekh, 2013, teorema 4.1]\label{teo:sh}
+Sean $|\C|\ge2$, $c^*$ única, consultas independientes como en el supuesto
+de esta sección y $B\ge|\C|\,\lceil\log_2|\C|\rceil$. Entonces
+\emph{Sequential Halving} con presupuesto $B$ identifica la mejor
+configuración con probabilidad de error
+\[
+  \Pr[\hat c\ne c^*]\;\le\;3\log_2|\C|\cdot
+  \exp\Bigl(-\frac{B}{8\,H_2\,\log_2|\C|}\Bigr),
+  \qquad H_2=\max_{i\ge2}\frac{i}{\Delta_{(i)}^2},
+\]
+donde $\Delta_{(2)}\le\Delta_{(3)}\le\dots$ son las brechas ordenadas de
+menor a mayor.
+\end{teorema}
+Este resultado lo citamos y lo aplicamos; no lo demostramos. $H_2$ mide la
+dificultad: $i/\Delta_{(i)}^2$ es lo que cuesta separar a la mejor de las
+$i$ primeras si todas estuvieran a distancia $\Delta_{(i)}$.
+
+\begin{ojo}
+La garantía es de \emph{esta} versión: presupuesto fijo y consultas
+independientes. El algoritmo~\ref{alg:eliminacion} del enunciado es otro
+(usa $n_0\cdot2^r$ instancias \emph{distintas} por ronda y mitades con
+piso) y no la hereda automáticamente. Por eso a ese lo evaluamos solo con
+experimentos. La condición $B\ge|\C|\lceil\log_2|\C|\rceil$ tampoco es un
+detalle: para $|\C|=144$ son $1\,152$ consultas y para $|\C|=432$ son
+$3\,888$; por debajo, la primera ronda no alcanza a consultar.
+\end{ojo}
+
+\paragraph{Comparación de las dos cotas para un mismo $B$.} Usando
+$e^{-s\Delta_c^2}\le e^{-s\Delta_{\min}^2}$ y $s\approx B/|\C|$, las dos
+cotas quedan de la forma $(\text{factor})\cdot\exp(-B/H)$. Cuando $B$
+crece, cae más rápido la de $H$ más pequeño:
+\[
+  H_{\text{unif}}=\frac{|\C|}{\Delta_{\min}^2}
+  \qquad\text{y}\qquad
+  H_{\text{SH}}=8\,H_2\log_2|\C| .
+\]
+Como $2/\Delta_{\min}^2\le H_2\le|\C|/\Delta_{\min}^2$, el cociente queda
+entre dos extremos:
+\[
+  \frac{16\log_2|\C|}{|\C|}\;\le\;\frac{H_{\text{SH}}}{H_{\text{unif}}}\;\le\;8\log_2|\C| .
+\]
+\begin{itemize}
+  \item \textbf{Extremo favorable} ($H_2=2/\Delta_{\min}^2$: una sola rival
+    cercana y las demás lejos). La cota de \emph{Sequential Halving} mejora
+    con el tamaño del espacio: el cociente es $0{,}80$ para $|\C|=144$,
+    $0{,}32$ para $|\C|=432$ y $0{,}007$ para $|\C|=32\,768$.
+  \item \textbf{Extremo desfavorable} ($H_2=|\C|/\Delta_{\min}^2$: todas las
+    rivales a la misma distancia). No hay malas fáciles de descartar y la
+    cota de \emph{Sequential Halving} es $8\log_2|\C|$ veces \emph{peor}.
+\end{itemize}
+Lectura: \emph{a la larga}, la teoría le da ventaja a la eliminación
+cuando el espacio es grande y las brechas son desiguales.
+
+\begin{ojo}
+\textbf{$H$ solo dice quién gana cuando $B$ es muy grande.} Para un $B$
+concreto hay que comparar las dos expresiones completas (recortadas en 1,
+porque son probabilidades): también cuentan el factor delantero y las demás
+brechas. Ejemplo: 144 configuraciones con $p=0{,}9$, $0{,}8$ y el resto en
+0. El cociente $H_{\text{SH}}/H_{\text{unif}}$ es $0{,}80$, favorable a
+\emph{Sequential Halving}; pero con $B=10\,000$ la cota uniforme vale
+$0{,}50$ y la de \emph{Sequential Halving} vale 1 (su fórmula da $9{,}0$).
+El factor $3\log_2144\approx21{,}5$ tarda en amortizarse.
+\end{ojo}
+Son cotas de peor caso; cuánto se parecen a lo que pasa de verdad lo medimos
+en la sección~\ref{sec:exp2}.
+
+% ---------------------------------------------------------------------------
+\subsection{Variante: asignación adaptativa con UCB1}
+\label{sec:ucb1}
+
+Se mira cada configuración como el brazo de una máquina tragamonedas. UCB1
+(Auer, Cesa-Bianchi y Fischer, 2002) consulta primero una vez cada brazo y
+luego, cuando ya lleva $t$ consultas hechas, consulta el brazo de mayor
+índice
+\[
+  \text{índice}_c(t)\;=\;\hat p_c+\sqrt{\frac{2\ln t}{T_c}},
+\]
+donde $T_c$ es cuántas veces se ha consultado $c$. El primer término premia
+lo que ha salido bien; el segundo es un bono para lo poco explorado
+(<<optimismo ante la incertidumbre>>). Al final recomendamos la
+configuración más consultada (esa regla de recomendación es nuestra; el
+artículo original no recomienda nada). Suponemos $B\ge|\C|$.
+
+\paragraph{Costo de cómputo.} El bono depende de $t$, que cambia en cada
+paso, así que \emph{todos} los índices cambian en cada paso. La
+implementación directa recalcula los $|\C|$ índices y toma el máximo en cada
+una de las $B$ consultas:
+\[
+  T(|\C|,B)\;=\;O(B\cdot|\C|),
+\]
+frente al $O(B+|\C|)$ del reparto uniforme. En consultas gasta exactamente
+$B$.
+
+\paragraph{Alcance de la garantía.} El resultado clásico (Auer et al., 2002,
+teorema 1) acota el \textbf{arrepentimiento acumulado}: la suma, sobre las
+$B$ consultas, de lo que se dejó de ganar por no haber consultado siempre a
+la mejor,
+\[
+  \mathbb{E}\Bigl[\sum_{c}T_c\,\Delta_c\Bigr]\;\le\;
+  8\sum_{c:\,\Delta_c>0}\frac{\ln B}{\Delta_c}
+  +\Bigl(1+\frac{\pi^2}{3}\Bigr)\sum_{c}\Delta_c .
+\]
+Eso es otra pregunta. A nosotros no nos importa cuánto <<perdimos>> mientras
+explorábamos; nos importa acertar con la recomendación final. Y los dos
+objetivos tiran en direcciones opuestas: para acumular poco arrepentimiento
+hay que consultar casi siempre a la que va ganando, y entonces las rivales
+cercanas se quedan con pocas consultas y la duda entre ellas tarda en
+resolverse. Bubeck, Munos y Stoltz (2011) lo formalizan como un compromiso:
+cuanto mejor es la cota de arrepentimiento acumulado que un algoritmo
+garantiza en \emph{todas} las instancias, peor es lo que se puede prometer
+sobre su arrepentimiento simple en \emph{alguna} de ellas. Con un acumulado
+de orden $\ln B$, como el de UCB1, hay instancias donde el arrepentimiento
+simple no puede caer más rápido que una potencia de $B$, mientras que el del
+reparto uniforme cae exponencialmente. Así que UCB1 \textbf{no tiene una
+garantía de identificación} comparable al teorema~\ref{teo:sh}.
+
+% ---------------------------------------------------------------------------
+\subsection{Variante: la temperatura como sexta categoría (efecto en la Parte 2)}
+\label{sec:temp-parte2}
+
+Con $|\C|=432$ se recalcula todo:
+\begin{itemize}
+  \item \textbf{Rondas:} $2^8=256\le432<512$, luego $R=\lfloor\log_2432
+    \rfloor=8$ (una más que en la base).
+  \item \textbf{Factibilidad:} la última ronda usa $n_0\cdot2^7=128\,n_0$
+    instancias. Con $n=150$ solo $n_0=1$ es factible ($128\le150$). Con
+    $n_0=2$ haría falta 256: hay que recortar a $n_7=150$.
+  \item \textbf{Consumo con $n_0=1$:} los residuos $432\bmod2^r$ valen 0
+    para $r\le4$, y 16, 48 y 48 para $r=5,6,7$. Por la
+    ecuación~\eqref{eq:T-exacta}, $T=8\cdot432-112=3\,344$. La cota da
+    $432\cdot8=3\,456$ y el exhaustivo $432\cdot150=64\,800$ (se usa el
+    5,2\,\%).
+\end{itemize}
+\begin{center}
+\begin{tabular}{crrr@{\qquad}rr}
+\toprule
+ & & \multicolumn{2}{c}{$n_0=1$ (factible)} & \multicolumn{2}{c}{$n_0=2$ (recortado)}\\
+Ronda $r$ & $|\C_r|$ & $n_r$ & Consultas & $n_r$ & Consultas\\
+\midrule
+0 & 432 & 1 & 432 & 2 & 864\\
+1 & 216 & 2 & 432 & 4 & 864\\
+2 & 108 & 4 & 432 & 8 & 864\\
+3 & 54 & 8 & 432 & 16 & 864\\
+4 & 27 & 16 & 432 & 32 & 864\\
+5 & 13 & 32 & 416 & 64 & 832\\
+6 & 6 & 64 & 384 & 128 & 768\\
+7 & 3 & 128 & 384 & \textbf{150} & 450\\
+\midrule
+Total & & & \textbf{3\,344} & & \textbf{6\,370}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Efecto del recorte en el análisis.} La cota
+$T\le|\C|\,n_0\,R$ sigue valiendo (una ronda recortada gasta menos, no más),
+pero cambian dos cosas: el consumo ya depende de $n$
+(ecuación~\eqref{eq:T-recorte}), y la última ronda deja de duplicar el
+número de instancias por configuración. Con $n_r=n$ cada sobreviviente ya se evaluó
+sobre \emph{todas} las instancias: el error por sortear instancias
+desaparece y solo queda el ruido $\varepsilon,\delta$ de generación. Pedir
+más instancias distintas es imposible; para afinar más habría que repetir
+instancias.
+
+En la instancia base ($|\C|=144$) la factibilidad es $64\,n_0\le150$: se
+puede usar $n_0=1$ o $n_0=2$ (1\,952 consultas), y desde $n_0=3$ hay
+recorte.

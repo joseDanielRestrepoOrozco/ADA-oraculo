@@ -1,0 +1,74 @@
+[
+ {
+  "config": {
+   "rol": 1,
+   "estrategia": 4,
+   "formato": 0,
+   "estilo": 0,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "aciertos_lote96": 19,
+  "aciertos_lote16": 18
+ },
+ {
+  "config": {
+   "rol": 1,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 7,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "aciertos_lote96": 18,
+  "aciertos_lote16": 18
+ },
+ {
+  "config": {
+   "rol": 6,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 7,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "aciertos_lote96": 18,
+  "aciertos_lote16": 19
+ },
+ {
+  "config": {
+   "rol": 1,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 0,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "aciertos_lote96": 18,
+  "aciertos_lote16": 18
+ },
+ {
+  "config": {
+   "rol": 1,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 7,
+   "cierre": 3,
+   "temperatura": 0.7
+  },
+  "aciertos_lote96": 18,
+  "aciertos_lote16": 15
+ },
+ {
+  "config": {
+   "rol": 4,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 7,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "aciertos_lote96": 15,
+  "aciertos_lote16": 16
+ }
+]

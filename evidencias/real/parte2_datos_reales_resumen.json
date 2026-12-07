@@ -1,0 +1,10 @@
+{
+ "configuraciones": 108,
+ "instancias": 100,
+ "mejor_precision": 0.19,
+ "configuraciones_empatadas_en_el_mejor": 1,
+ "configuraciones_a_dos_aciertos_o_menos": 8,
+ "segundos_gpu_por_consulta": 0.401,
+ "consultas_exhaustivo": 10800,
+ "minutos_gpu_exhaustivo": 72.2
+}

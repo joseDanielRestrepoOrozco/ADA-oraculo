@@ -1,0 +1,128 @@
+\section{Modelo común: opciones, reglas e instancias}
+\label{sec:modelo}
+
+\begin{enunafrase}
+Un \emph{prompt} se arma eligiendo una opción por categoría; cada opción <<trae>>
+un conjunto de reglas que logra cumplir, y una solicitud solo cuenta como
+resuelta si \emph{todas} las reglas que exige quedan cubiertas.
+\end{enunafrase}
+
+Esta sección construye el modelo sobre el que se apoya todo lo demás. Aquí
+\textbf{no hay presupuesto, ni GPU, ni ruido}: eso aparece apenas en la
+Parte~2 (sección~\ref{sec:parte2}). En la Parte~1 suponemos que el modelo se
+conoce por completo.
+
+\subsection{Definición}
+
+\begin{definicion}[Modelo común]\label{def:modelo}
+Una instancia del problema es una tupla $(k, \{S_o\}, \{R_i\})$ formada por:
+\begin{enumerate}
+  \item \textbf{Categorías y opciones.} Hay $m$ categorías. La categoría $j$
+    tiene $k_j$ opciones y $K=\max_j k_j$. Una \emph{configuración} elige
+    exactamente una opción por categoría, $c=(o_1,\dots,o_m)$, y el espacio de
+    configuraciones es $\C$, con
+    \[
+      |\C| \;=\; \prod_{j=1}^{m} k_j \;\le\; K^m .
+    \]
+  \item \textbf{Reglas.} Hay un universo de reglas $R$ con $\rho=|R|$. Cada
+    opción $o$ satisface un subconjunto $S_o\subseteq R$. Una configuración
+    satisface la \emph{unión} de lo que satisfacen sus opciones:
+    \[
+      S(c) \;=\; \bigcup_{j=1}^{m} S_{o_j}.
+    \]
+  \item \textbf{Instancias de prueba.} Hay $n$ instancias. La instancia $i$
+    exige un subconjunto $R_i\subseteq R$ y queda \emph{resuelta} por $c$ si y
+    solo si $R_i\subseteq S(c)$ (evaluación todo o nada).
+  \item \textbf{Precisión.}
+    $\displaystyle \Acc(c)=\frac{1}{n}\,\bigl|\{\,i : R_i\subseteq S(c)\,\}\bigr|$.
+\end{enumerate}
+\end{definicion}
+
+\textbf{Convenciones.} Siempre $m,n,\rho\ge1$ y $k_j\ge2$: una categoría
+con una sola opción no decide nada. Las instancias van numeradas, así que
+dos instancias pueden exigir lo mismo y cuentan dos veces.
+
+En la \textbf{instancia base} del enunciado las categorías son Rol,
+Estrategia, Formato, Verificación y Recordatorio, con $k=(4,3,3,2,2)$, así
+que $|\C|=4\cdot3\cdot3\cdot2\cdot2=144$, y hay $n=150$ instancias.
+
+\subsection{Ejemplo ilustrativo}
+\label{sec:ejemplo-juguete}
+
+Usaremos este ejemplo pequeño varias veces. Hay $m=2$ categorías con dos
+opciones cada una y $\rho=4$ reglas:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Categoría & Opción & Reglas que satisface ($S_o$) & En palabras\\
+\midrule
+Rol     & $A_1$ & $\{r_1\}$      & responde en JSON\\
+Rol     & $A_2$ & $\{r_2\}$      & evita la palabra prohibida\\
+Formato & $B_1$ & $\{r_3\}$      & máximo 50 palabras\\
+Formato & $B_2$ & $\{r_1,r_4\}$  & responde en JSON e incluye título\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+y $n=4$ instancias que exigen $R_1=\{r_1\}$, $R_2=\{r_1,r_3\}$,
+$R_3=\{r_2,r_4\}$ y $R_4=\{r_4\}$. Las $|\C|=4$ configuraciones quedan así:
+
+\begin{center}
+\begin{tabular}{lllc}
+\toprule
+$c$ & $S(c)$ & Instancias resueltas & $\Acc(c)$\\
+\midrule
+$(A_1,B_1)$ & $\{r_1,r_3\}$      & 1, 2    & $2/4$\\
+$(A_1,B_2)$ & $\{r_1,r_4\}$      & 1, 4    & $2/4$\\
+$(A_2,B_1)$ & $\{r_2,r_3\}$      & ninguna & $0/4$\\
+$(A_2,B_2)$ & $\{r_1,r_2,r_4\}$  & 1, 3, 4 & $3/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dos cosas que ya se ven aquí y que importan después:
+\begin{itemize}
+  \item La instancia 3 necesita una regla de $A_2$ \emph{y} una de $B_2$:
+    ninguna opción la resuelve sola. Las categorías \textbf{no son
+    independientes}, y por eso no basta con elegir <<la mejor opción>> de cada
+    una por separado.
+  \item $A_2$ parece mala junto a $B_1$ (resuelve 0) y es la mejor junto a
+    $B_2$. Ese tipo de interacción es justo lo que vuelve difícil el problema.
+\end{itemize}
+
+\subsection{Representación computacional y tamaño de la entrada}
+\label{sec:representacion}
+
+Cada conjunto de reglas se guarda como un \textbf{vector de $\rho$ bits} (el
+bit $r$ está encendido si la regla $r$ pertenece al conjunto). Con esa
+representación:
+\begin{itemize}
+  \item la unión $S\cup S'$ es un \emph{o} lógico bit a bit: costo $O(\rho)$;
+  \item la pregunta <<¿$R_i\subseteq S$?>> es comprobar que $R_i$ no tiene
+    ningún bit fuera de $S$: costo $O(\rho)$;
+  \item evaluar una configuración (cuántas instancias resuelve) cuesta $m$
+    uniones y $n$ comprobaciones: $O(m\rho+n\rho)$.
+\end{itemize}
+En el código esto está en \archivo{codigo/modelo.py}: la clase
+\texttt{Problema} guarda \texttt{cobertura[j][o]} $=S_o$ y
+\texttt{exigencias[i]} $=R_i$.
+
+\begin{definicion}[Tamaño de la entrada]\label{def:tamano}
+La entrada son los $\sum_j k_j\le mK$ conjuntos $S_o$ y los $n$ conjuntos
+$R_i$, cada uno de $\rho$ bits. Su tamaño es
+\[
+  \Bigl(\sum_{j=1}^{m}k_j+n\Bigr)\rho \;=\; O\bigl((mK+n)\,\rho\bigr)\ \text{bits},
+\]
+más $O(m\log K)$ bits para decir cuántas opciones tiene cada categoría. Los
+parámetros que crecen son $m$, $K$, $n$ y $\rho$.
+\end{definicion}
+
+\begin{ojo}
+El tamaño de la entrada \textbf{no} es $|\C|$. El espacio $\C$ nunca se
+escribe: queda descrito implícitamente por las categorías. Con $m=5$
+categorías la entrada tiene 14 opciones, pero describe 144 configuraciones;
+con $m=50$ categorías binarias tendría 100 opciones y $2^{50}$
+configuraciones. Por eso $|\C|$ puede ser exponencial en el tamaño de la
+entrada, y por eso <<probarlas todas>> no es un algoritmo eficiente.
+\end{ojo}

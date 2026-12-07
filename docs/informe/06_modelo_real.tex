@@ -1,0 +1,554 @@
+\section{Validación con un modelo real}
+\label{sec:real}
+
+\begin{enunafrase}
+Con un modelo de lenguaje de verdad encontramos una configuración que
+acierta \dato{r-elegida-aciertos} de 100 instancias de búsqueda (la que
+entregamos antes acertaba \dato{r-a100-sh}) y \dato{r-val-elegida} de
+\dato{r-val-n} en validación (antes \dato{r-val-anterior}). Costó
+\dato{r-nuevas-total} consultas y \dato{r-min-total} minutos de GPU, y
+miramos el \dato{r-espacio-visto} del espacio. Una segunda búsqueda encontró
+otra con un acierto más; en validación resultó peor y no la entregamos.
+\end{enunafrase}
+
+Esta parte es opcional en el enunciado (sección 2.6). La hicimos porque es
+donde se ve si lo aprendido con el simulador sirve fuera de él, y porque la
+primera entrega falló justo aquí: no dejaba repetir la búsqueda.
+
+\subsection{El oráculo real en términos del modelo común}
+
+El oráculo es el del curso (\archivo{oraculo.py}, sin modificar). Lo
+consultamos como caja negra: no usamos nada de su interior para elegir.
+
+\begin{center}
+\small
+\begin{tabular}{p{4.3cm}p{10.3cm}}
+\toprule
+En el modelo común & En el oráculo real\\
+\midrule
+Categorías ($m$) & 5 ranuras del \emph{prompt}: rol, estrategia, formato, estilo y cierre\\
+Opciones ($K$) & 8 por ranura: $8^5=32\,768$ configuraciones\\
+Sexta categoría & Temperatura $\in\{0;\,0{,}3;\,0{,}7\}$: $98\,304$ configuraciones\\
+Instancias ($n$) & 100 de búsqueda y \dato{r-val-n} de validación (\archivo{datos_visibles.json})\\
+Reglas que exige la instancia ($R_i$) & Restricciones de formato de cada solicitud, revisadas por verificadores automáticos\\
+Instancia resuelta & La respuesta cumple \emph{todas} sus restricciones (todo o nada, igual que en el modelo)\\
+Reglas que satisface cada opción ($S_o$) & \textbf{Desconocidas.} Solo se ve el resultado final\\
+Consulta & Una generación del modelo \texttt{Qwen3-1.7B} para un par (configuración, instancia)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Escribimos una configuración como (rol, estrategia, formato, estilo, cierre)
+con los índices de cada opción; la de la primera entrega es $(4,2,0,7,3)$.
+
+\begin{ojo}
+\textbf{Dos diferencias con el simulador de la Parte~2.}
+(1)~Con temperatura 0 el modelo no sortea nada al generar, así que no hay
+ruido $\varepsilon,\delta$ que promediar. El ruido que queda es el de
+\emph{muestreo}: medimos sobre 100 instancias y no sobre todas las posibles.
+(No generamos dos veces la misma consulta en las mismas condiciones para
+comprobar que sale idéntica: el caché guarda cada respuesta una sola vez.)
+(2)~Nadie nos garantiza que el modelo real combine las opciones como una
+unión de reglas. Lo tratamos como caja negra.
+\end{ojo}
+
+% ---------------------------------------------------------------------------
+\subsection{Tres conceptos que deben distinguirse}
+\label{sec:real-presupuestos}
+
+\begin{center}
+\small
+\begin{tabular}{p{3.4cm}p{5.2cm}p{5.6cm}}
+\toprule
+Nombre & Qué es & Valor que usamos\\
+\midrule
+\textbf{Consultas nuevas} (el presupuesto $B$ de la Parte~2) &
+Pares (configuración, instancia) que llegan a la GPU. Una respuesta que ya
+está en el caché no cuenta &
+Tope de \dato{r-tope}, fijado antes de empezar. Gastamos
+\dato{r-nuevas-total} (\dato{r-tope-usado})\\
+\textbf{Lote} &
+Cuántos \emph{prompts} se generan a la vez. Cambia la velocidad, no el
+número de consultas &
+96 en la búsqueda; 16 (el valor del cuaderno del curso) en la comprobación
+final\\
+\textbf{\texttt{presupuesto}} del oráculo &
+Un límite de \emph{memoria} por lote (lote $\times$ largo$^2$, en
+tokens$^2$). No limita cuántas consultas se hacen &
+$256\cdot10^6$ en la búsqueda; $32\cdot10^6$ en la comprobación final\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El costo que importa para comparar algoritmos es el primero. Lo cuenta
+nuestro programa \archivo{busqueda_real.py}. Cada evaluación deja una línea
+en un registro con sus aciertos, cuántas consultas nuevas pagó, los segundos
+de GPU y qué instancias falló. El registro es \archivo{consultas.jsonl} y
+está en \archivo{evidencias/real/}. El texto completo de cada respuesta queda
+en el caché.
+
+% ---------------------------------------------------------------------------
+\subsection{Procedimiento definido antes de la primera consulta}
+
+Evaluar todo el espacio costaría $32\,768\cdot100\approx3{,}3$ millones de
+consultas: unos \dato{r-dias-exhaustivo} días de GPU al ritmo que medimos.
+Ningún algoritmo de la Parte~2 que deba tocar cada configuración al menos
+una vez cabe en el tope. Por eso usamos búsqueda local (el
+Algoritmo~\ref{alg:coordenadas}), que solo mira vecinas:
+
+\begin{enumerate}[start=0]
+  \item Medir otra vez los cuatro finalistas de la primera entrega.
+  \item Búsqueda por coordenadas desde la configuración entregada, midiendo
+    cada vecina sobre las 100 instancias de búsqueda. Solo nos movemos si la
+    vecina mejora; con empate nos quedamos.
+  \item Elegir la de más aciertos en búsqueda.
+  \item Medir la elegida y la anterior en validación. La validación
+    \emph{informa}; no se usa para elegir.
+  \item Probar la elegida con temperatura $0{,}3$ y $0{,}7$.
+\end{enumerate}
+
+Escribir el plan antes evita un vicio conocido: ajustar el procedimiento
+hasta que el número salga bonito. Esta campaña se corrió tal cual. Lo que
+vino después \emph{no} estaba en el plan (el segundo arranque y la regla
+para decidir qué entregar) y lo marcamos cada vez que aparece.
+
+% ---------------------------------------------------------------------------
+\subsection{Desarrollo y resultados de la campaña}
+
+\paragraph{Paso 0: los mismos \emph{prompts} no reprodujeron las cifras originales.}
+
+\begin{center}
+\small
+\begin{tabular}{lcrr}
+\toprule
+Finalista de la primera entrega & Configuración & MareNostrum 5 & Colab (\dato{r-gpu})\\
+\midrule
+Eliminación sucesiva (la entregada) & $(4,2,0,7,3)$ & \dato{r-mn5-sh} & \dato{r-a100-sh}\\
+\emph{Backtracking} & $(1,3,0,5,3)$ & \dato{r-mn5-bt} & \dato{r-a100-bt}\\
+Coordenadas & $(3,1,1,4,5)$ & \dato{r-mn5-cs} & \dato{r-a100-cs}\\
+Aleatoria & $(6,2,2,7,6)$ & \dato{r-mn5-al} & \dato{r-a100-al}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{pruebayerror}{<<determinista>> no implica <<idéntico en todos los entornos>>}
+\textbf{Qué esperábamos.} Los mismos aciertos que en la primera entrega:
+mismo modelo, mismas instancias, temperatura 0.
+
+\textbf{Qué pasó.} Tres de las cuatro configuraciones cambiaron entre 1 y 3
+aciertos.
+
+\textbf{Por qué (nuestra explicación; no aislamos la causa).} La generación
+se hace por lotes, rellenando los \emph{prompts} cortos. Con otra GPU, otro
+tamaño de lote u otra versión de las librerías, los números internos cambian
+en los últimos decimales y, en alguna instancia, eso cambia una palabra de
+la respuesta. Una palabra basta para romper una restricción de formato.
+
+\textbf{Qué aprendimos.} (1)~Comparar configuraciones solo vale si se miden
+en las mismas condiciones; por eso volvimos a medir las cuatro en vez de
+copiar los números viejos. (2)~Una diferencia de 1 a 3 aciertos sobre 100
+puede aparecer con solo cambiar de máquina: no la tratamos como una mejora.
+(3)~Para que la entrega se pueda auditar no basta el
+código: hay que guardar las respuestas. Esta vez están todas.
+\end{pruebayerror}
+
+\paragraph{Paso 1: búsqueda.} La primera pasada midió \dato{r-vecinas-1}
+vecinas. Esto dio cada opción, con las demás ranuras fijas en el valor que
+llevaba la búsqueda en ese momento (en negrita, la opción con la que
+terminó):
+
+\begin{center}
+\small
+\input{tablas/real_por_ranura.tex}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Solo hubo un movimiento:} cambiar el rol de 4 a 1 subió de
+    \dato{r-a100-sh} a \dato{r-elegida-aciertos} aciertos. Estrategia,
+    formato y cierre ya estaban en su mejor opción.
+  \item \textbf{Una mala opción cuesta mucho:} el peor vecino acertó
+    \dato{r-peor-vecina}. Casi cualquier cambio en formato o en cierre parte
+    el resultado a la mitad.
+  \item \textbf{Hubo empates en el primer lugar:} el rol 6 y el estilo 0
+    también dieron \dato{r-elegida-aciertos}. La búsqueda prueba las
+    opciones en orden y solo cambia cuando una supera \emph{estrictamente} a
+    la mejor vista: el rol 1 se midió antes que el 6, y el estilo 0 solo
+    empató. Por eso quedó $\dato{r-elegida}$.
+  \item La segunda pasada no encontró nada mejor y no gastó GPU: todas sus
+    vecinas ya estaban en el caché.
+\end{itemize}
+
+\paragraph{Pasos 3 y 4: validación y temperatura.}
+
+\begin{center}
+\small
+\begin{tabular}{lcrr}
+\toprule
+ & Configuración & Búsqueda (100) & Validación (\dato{r-val-n})\\
+\midrule
+Primera entrega & $(4,2,0,7,3)$ & \dato{r-a100-sh} & \dato{r-val-anterior} (\dato{r-val-anterior-pct})\\
+Elegida por la búsqueda & $\dato{r-elegida}$ & \dato{r-elegida-aciertos} & \dato{r-val-elegida} (\dato{r-val-elegida-pct})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+En este paso la validación no se usó para elegir, así que su resultado no
+está inflado por la búsqueda. De las \dato{r-val-n} instancias, la configuración nueva
+acierta \dato{r-signos-gana} que la anterior fallaba y falla
+\dato{r-signos-pierde} que la anterior acertaba. Si las dos fueran igual de
+buenas, un reparto tan desigual saldría por azar con probabilidad
+\dato{r-signos-p} (prueba de signos exacta). En esta muestra la diferencia
+es clara; cuánto vale en otras instancias no lo sabemos con
+\dato{r-val-n}.
+
+Con temperatura $0{,}3$ la elegida acertó \dato{r-temp-03} y con $0{,}7$,
+\dato{r-temp-07}: ninguna mejora sobre los \dato{r-elegida-aciertos} de la
+temperatura 0. Agregar la sexta categoría triplica el espacio y aquí no
+aportó nada; además, con temperatura mayor que cero el resultado depende de
+la semilla del muestreo.
+
+% ---------------------------------------------------------------------------
+\subsection{Etapa no planificada: segundo arranque}
+
+\begin{pruebayerror}{posible estancamiento en un óptimo local}
+\textbf{Por qué la agregamos.} La campaña planificada completa (búsqueda,
+validación y temperaturas) gastó \dato{r-nuevas-1} consultas, menos de la
+mitad del tope. Y la
+sección~\ref{sec:contraejemplo} dice que la búsqueda por coordenadas puede
+quedarse atascada. Decidimos gastar parte de lo que sobraba en repetirla
+desde otro punto. Lo declaramos como lo que es: una etapa añadida después de
+ver el primer resultado, con registro aparte
+(\archivo{consultas_segundo_arranque.jsonl}).
+
+\textbf{Qué hicimos.} Partir del mejor de los otros finalistas,
+$\dato{r2-partida}$ (\dato{r2-partida-aciertos} aciertos), con el mismo
+algoritmo y el mismo tope global.
+
+\textbf{Qué pasó.} Terminó en $\dato{r2-elegida}$ con
+\dato{r2-elegida-aciertos} aciertos, después de \dato{r2-nuevas} consultas
+nuevas.
+
+\textbf{Qué aprendimos.}
+\begin{itemize}
+  \item \textbf{Los dos arranques terminaron en la misma zona:} rol 1,
+    formato 0 y cierre 3. Solo difieren en estrategia y estilo. Dos caminos
+    distintos que llegan a las mismas tres opciones dan más confianza que
+    uno solo.
+  \item \textbf{La primera búsqueda dejó un camino sin recorrer,} y por
+    una razón concreta. Había medido $(1,2,0,0,3)$, empató a
+    \dato{r-e2-estilo0} y, por la regla de no moverse con empate, no pasó por
+    ahí. Desde ese punto, cambiar la estrategia a la opción 4 sube a
+    \dato{r-e4-estilo0}. Desde donde estaba la primera búsqueda (estilo 7),
+    ese mismo cambio da \dato{r-e4-estilo7}.
+  \item \textbf{Las ranuras interactúan.} La estrategia 4 ayuda con el
+    estilo 0 y estorba con el estilo 7. Es la situación del contraejemplo de
+    la sección~\ref{sec:contraejemplo}, en versión suave: para llegar había
+    que cambiar dos ranuras, y el primer cambio no mejoraba nada.
+  \item \textbf{Un acierto de diferencia no es una conclusión.}
+    \dato{r2-elegida-aciertos} contra \dato{r-elegida-aciertos} sobre 100
+    instancias está dentro del ruido. Por eso la decisión de qué entregar no
+    se toma aquí sino con la prueba de la sección siguiente.
+\end{itemize}
+\end{pruebayerror}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\linewidth]{real/busqueda_costo.pdf}
+\caption{La búsqueda real completa. Cada punto es una configuración medida
+sobre las 100 instancias de búsqueda con temperatura 0; la línea es la mejor
+encontrada hasta ese momento. El eje horizontal acumula \emph{todas} las
+consultas nuevas, también las de validación y temperatura, que no se dibujan
+como punto.}
+\label{fig:real-costo}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Selección de la entrega: robustez y regla de decisión}
+\label{sec:real-decision}
+
+La búsqueda dejó varias configuraciones empatadas o casi empatadas, medidas
+con lote 96. Quien califique usará probablemente los valores del cuaderno del
+curso (lote 16), y ya vimos que cambiar las condiciones mueve algunos
+aciertos. Fijamos dos reglas. Las escribimos mientras todavía corría la
+primera campaña: antes del segundo arranque y antes de medir nada con
+lote 16.
+
+\begin{enumerate}
+  \item \textbf{Candidata:} entre las cinco configuraciones con más aciertos
+    en búsqueda y la de la primera entrega, la de mayor \emph{suma} de
+    aciertos con lote 96 y con lote 16. Si empatan, la de más aciertos con
+    lote 96; si siguen empatadas, la que se midió primero. (Para entrar en
+    la lista de cinco, los empates también se resuelven por orden de
+    medición.)
+  \item \textbf{Veto:} la candidata reemplaza a la primera entrega solo si no
+    queda por debajo de ella en validación, medida con lote 16. La
+    validación no elige entre candidatas; solo puede impedir el cambio.
+\end{enumerate}
+
+\begin{center}
+\small
+\input{tablas/real_robustez.tex}
+\end{center}
+
+\paragraph{Resultados de la prueba de robustez.} Con temperatura 0 ninguna configuración
+se movió más de un acierto al cambiar de lote. La única que cambió de verdad
+fue la de temperatura $0{,}7$, que perdió \dato{r-robustez-max-dif} (ahí
+además hay muestreo): otra razón para no usar temperatura. Las cuatro primeras quedaron a un acierto de
+distancia entre sí. Dos empataron en la suma y el desempate (más aciertos con
+lote 96) señaló a $\dato{r-candidata}$, la del segundo arranque.
+
+\begin{pruebayerror}{una regla de decisión incompleta}
+\textbf{Qué esperábamos.} Que el veto fuera un trámite.
+
+\textbf{Qué pasó.} En validación con lote 16 la candidata acertó
+\dato{r-dec-val-candidata} de \dato{r-val-n} y la primera entrega
+\dato{r-dec-val-anterior}. La regla~2, tal como estaba escrita, mandaba
+entregar la candidata. Pero la ganadora de la campaña planificada,
+$\dato{r-elegida}$, ya había acertado \dato{r-val-elegida} en esa misma
+validación (con lote 96), y la regla no la miraba.
+
+\textbf{Por qué.} Escribimos el veto pensando en una sola búsqueda: bastaba
+comparar <<la nueva>> con <<la vieja>>. Al añadir el segundo arranque quedaron
+dos ganadoras y no actualizamos la regla.
+
+\textbf{Qué hicimos.} Corregir la regla y \emph{decir que la corregimos}: el
+mismo veto, aplicado en cadena y en este orden: primera entrega
+$\rightarrow$ ganadora de la campaña planificada $\rightarrow$ candidata de
+robustez. Cada una reemplaza a la vigente solo si no queda por debajo en
+validación con lote 16. La corrección se hizo \textbf{después} de ver el
+resultado de la regla original. Por eso el cuaderno calcula las dos y el
+archivo \archivo{decision_entrega.json} guarda lo que habría entregado cada
+una.
+
+\begin{center}
+\small
+\begin{tabular}{lcrrr}
+\toprule
+ & Configuración & \multicolumn{2}{c}{Búsqueda (100)} & Validación (\dato{r-val-n})\\
+ & & lote 96 & lote 16 & lote 16\\
+\midrule
+Primera entrega & $(4,2,0,7,3)$ & \dato{r-rob-anterior-96} & \dato{r-rob-anterior-16} & \dato{r-dec-val-anterior} (\dato{r-dec-val-anterior-pct})\\
+Campaña planificada & $\dato{r-elegida}$ & \dato{r-rob-campana-96} & \dato{r-rob-campana-16} & \dato{r-dec-val-campana} (\dato{r-dec-val-campana-pct})\\
+Segundo arranque (candidata) & $\dato{r-candidata}$ & \dato{r-rob-candidata-96} & \dato{r-rob-candidata-16} & \dato{r-dec-val-candidata} (\dato{r-dec-val-candidata-pct})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Qué aprendimos.}
+\begin{itemize}
+  \item \textbf{El acierto de ventaja del segundo arranque no se sostuvo.}
+    En validación el orden se invierte: la entregada acierta
+    \dato{r-dec-gana-candidata} instancias que la candidata falla y falla
+    \dato{r-dec-pierde-candidata} que la candidata acierta (prueba de signos:
+    $p=\dato{r-dec-p-candidata}$). Es una comparación exploratoria: se hizo
+    sobre la misma validación que usamos para decidir.
+  \item \textbf{Un acierto de ventaja sobre 100 no alcanza para elegir.} Si
+    hubiéramos entregado <<la de más aciertos en búsqueda>> sin más,
+    habríamos entregado la que salió peor en validación.
+  \item \textbf{Al añadir una etapa hay que releer las reglas.} El plan se
+    escribió para una búsqueda y lo estiramos a dos sin revisarlo.
+  \item \textbf{La validación ya no es del todo neutral.} Sirvió para vetar
+    entre tres configuraciones, así que los \dato{r-dec-val-campana} de
+    \dato{r-val-n} son algo optimistas para la que entregamos. El número
+    que vale es el del conjunto privado, que no vemos.
+\end{itemize}
+\end{pruebayerror}
+
+\begin{center}
+\fbox{\parbox{0.86\linewidth}{\centering
+\textbf{Configuración entregada} (\archivo{entrega.json}):\\[2pt]
+rol, estrategia, formato, estilo, cierre $=\dato{r-entrega}$,
+temperatura \dato{r-entrega-temp}}}
+\end{center}
+
+La eligió el veto corregido. Coincide con la ganadora de la campaña
+planificada, la que salió del procedimiento escrito antes de la primera
+consulta. Contra la primera entrega, en validación con lote 16, acierta
+\dato{r-dec-gana-anterior} instancias que aquella fallaba y falla
+\dato{r-dec-pierde-anterior} que aquella acertaba
+($p=\dato{r-dec-p-anterior}$).
+
+\paragraph{Contabilidad completa de consultas.} El tope de \dato{r-tope} consultas cubre
+las dos primeras filas, la \emph{búsqueda} (\dato{r-nuevas-total}
+gastadas). Lo que vino después también fue a la GPU y lo contamos aparte.
+Una consulta nueva es una generación del modelo para un par (configuración,
+instancia):
+
+\begin{center}
+\small
+\begin{tabular}{p{6.3cm}rrrl}
+\toprule
+Fase & Lote & Consultas nuevas & Min. & Caché de respuestas\\
+\midrule
+Campaña planificada: 4 finalistas, coordenadas, validación y 2 temperaturas & 96 & \dato{r-nuevas-1} & \dato{r-min-1} & \archivo{cache_oraculo.json}\\
+Segundo arranque & 96 & \dato{r2-nuevas} & \dato{r2-min} & \archivo{cache_oraculo.json}\\
+Robustez: 6 configuraciones $\times$ 100 instancias & 16 & \dato{r-rob-nuevas} & \dato{r-rob-min} & \archivo{cache_lote16.json}\\
+Validación para decidir: 3 $\times$ \dato{r-val-n} & 16 & \dato{r-val16-nuevas} & \dato{r-val16-min} & \archivo{cache_lote16.json}\\
+Calificación de la entrega: \dato{r-eval-n} instancias & 16 & \dato{r-cache-evaluacion} & \dato{r-eval-min} & \archivo{cache_evaluacion.json}\\
+\midrule
+Total & & \dato{r-gpu-nuevas} & \dato{r-gpu-min} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Los minutos de las dos primeras filas los mide
+    \archivo{busqueda_real.py} alrededor de cada evaluación. Los de las tres
+    últimas son la duración de la celda del cuaderno, que en la calificación
+    incluye cargar el modelo.
+  \item Los tres cachés suman \dato{r-cache-total} respuestas:
+    \dato{r-cache-sobrantes} más que las \dato{r-gpu-nuevas} de la tabla.
+    Quedaron del lanzamiento doble que tuvimos que abortar (está en la
+    bitácora). Son respuestas de la primera configuración medida y la
+    búsqueda las reutilizó: por eso su primera evaluación pagó 68 consultas
+    y no 100. El tiempo de GPU de ese lanzamiento abortado no quedó medido.
+  \item La robustez y dos de las tres validaciones se generaron en una
+    primera ejecución del cuaderno 01, la que aplicó la regla original. Esa
+    ejecución se entrega también, como evidencia:
+    \archivo{evidencias/real/cuaderno01_primera_ejecucion.ipynb}.
+  \item Con el cuaderno 02 pasó algo parecido. Su primera ejecución generó
+    en la GPU las \dato{r-cache-evaluacion} respuestas de la calificación
+    (\archivo{evidencias/real/cuaderno02_primera_ejecucion.ipynb}). Después
+    una revisión nos hizo cambiar su primera celda, para que cada archivo
+    de instancias use su propio caché, y lo ejecutamos otra vez: el que se
+    entrega relee esas respuestas y da el mismo resultado.
+\end{itemize}
+
+\paragraph{Evaluación de la entrega sobre todas las instancias visibles.} El segundo
+cuaderno mide la configuración entregada sobre \emph{todas} las instancias
+del archivo que se le indique (\archivo{02_evaluacion_entrega.ipynb}).
+Con \archivo{datos_visibles.json} (\dato{r-eval-n} instancias) acierta
+\dato{r-eval-aciertos} (\dato{r-eval-pct}): \dato{r-eval-busqueda} en las de
+búsqueda, \dato{r-eval-validacion} en las de validación y
+\dato{r-eval-descartada} en las que el curso marca como descartadas. El
+número global no es comparable con la nota: incluye las 100 instancias con
+las que se eligió la configuración y un grupo, las descartadas, que no se
+usó para nada.
+
+De paso salió una comprobación que no habíamos planeado. Las
+\dato{r-comp-n} instancias de búsqueda y validación quedaron medidas dos
+veces con la configuración entregada y el mismo tamaño de lote, 16: una
+vez solas (robustez y validación) y otra dentro del archivo completo. En
+\dato{r-comp-distintas} de ellas el texto de la respuesta no es idéntico.
+Nuestra explicación, que no aislamos: cambian las compañeras de lote y con
+ellas el relleno (además, son dos procesos distintos). El veredicto (acierta
+o falla) cambió en \dato{r-comp-veredicto}. Es la misma
+lección de la robustez, más fina: lo que se puede prometer es el conteo
+bajo condiciones parecidas, no el texto exacto.
+
+% ---------------------------------------------------------------------------
+\subsection{Parte 2 repetida sobre respuestas reales (sin cómputo adicional en GPU)}
+
+El registro de la búsqueda guarda, para cada configuración medida, qué
+instancias acertó. Eso es una instancia pequeña pero \emph{real} del
+problema de la Parte~2: \dato{rp-configs} configuraciones, 100 instancias y
+la tabla completa de respuestas. Sobre ella repetimos la comparación
+(\archivo{codigo/parte2_datos_reales.py}).
+
+\begin{ojo}
+\textbf{Qué es y qué no es esta repetición.}
+\begin{itemize}
+  \item \textbf{No consulta la GPU.} Una consulta sortea una instancia (con
+    reemplazo, cada sorteo independiente) y lee la respuesta que el modelo
+    ya dio para ese par. La tabla de respuestas queda fija: lo único
+    aleatorio es qué instancia toca.
+  \item \textbf{Los minutos de GPU son una proyección,} no una medida:
+    consultas $\times$ \dato{rp-seg} segundos, el ritmo medido en la
+    búsqueda con lote 96. Un algoritmo adaptativo que consultara de a una
+    iría más lento.
+  \item \textbf{El costo real medido} de todo lo que sí fue a la GPU está en
+    la tabla de la sección~\ref{sec:real-decision}.
+\end{itemize}
+\end{ojo}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\linewidth]{real/parte2_datos_reales.pdf}
+\caption{Arrepentimiento simple medio sobre las respuestas reales
+(\dato{rp-configs} configuraciones, 200 repeticiones por punto).}
+\label{fig:real-parte2}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Identifica la mejor} & \multicolumn{3}{c}{Arrepentimiento simple}\\
+$B$ & Min.\ (proy.) & Uniforme & \emph{Seq.\ Halving} & UCB1 & Uniforme & \emph{Seq.\ Halving} & UCB1\\
+\midrule
+400 & \dato{rp-min-400} & \dato{rp-id-unif-400} & \dato{rp-id-sh-400} & \dato{rp-id-ucb-400} & \dato{rp-arr-unif-400} & \dato{rp-arr-sh-400} & \dato{rp-arr-ucb-400}\\
+1\,600 & \dato{rp-min-1600} & \dato{rp-id-unif-1600} & \dato{rp-id-sh-1600} & \dato{rp-id-ucb-1600} & \dato{rp-arr-unif-1600} & \dato{rp-arr-sh-1600} & \dato{rp-arr-ucb-1600}\\
+6\,400 & \dato{rp-min-6400} & \dato{rp-id-unif-6400} & \dato{rp-id-sh-6400} & \dato{rp-id-ucb-6400} & \dato{rp-arr-unif-6400} & \dato{rp-arr-sh-6400} & \dato{rp-arr-ucb-6400}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{En arrepentimiento simple el orden es el mismo que en el
+    simulador:} \emph{Sequential Halving} primero, UCB1 después, uniforme
+    al final (figura~\ref{fig:real-parte2}). En identificación
+    \emph{Sequential Halving} también va primero, pero UCB1 y el uniforme
+    empatan con 400 y con 6\,400 consultas.
+  \item \textbf{El ahorro se puede poner en minutos.} Medir las
+    \dato{rp-configs} configuraciones sobre las 100 instancias cuesta
+    \dato{rp-exhaustivo} consultas, unos \dato{rp-min-exhaustivo} minutos de
+    GPU a ese ritmo. Con 1\,600 consultas (\dato{rp-min-1600} minutos)
+    \emph{Sequential Halving} deja un arrepentimiento de
+    \dato{rp-arr-sh-1600}, y con 6\,400 (\dato{rp-min-6400} minutos) de
+    \dato{rp-arr-sh-6400}: entre uno y tres aciertos sobre 100, con una
+    fracción del costo.
+  \item \textbf{Identificar <<la mejor>> sigue siendo difícil:} la mejor
+    acierta \dato{rp-mejor} y hay \dato{rp-cerca} configuraciones a uno o
+    dos aciertos de ella. Ni con 6\,400 consultas se la identifica más de
+    una de cada cuatro veces. Es el mismo régimen de brechas pequeñas de la
+    sección~\ref{sec:exp2}: acercarse es barato, acertar exactamente es
+    caro.
+\end{itemize}
+
+\begin{ojo}
+Esta repetición solo compara cómo \emph{repartir} consultas entre
+configuraciones que ya habíamos decidido medir. No dice nada sobre el resto
+del espacio, que nunca medimos.
+\end{ojo}
+
+% ---------------------------------------------------------------------------
+\subsection{Limitaciones y alcance de las afirmaciones}
+\label{sec:real-limites}
+
+\begin{itemize}
+  \item \textbf{No afirmamos haber encontrado la mejor configuración.}
+    Medimos \dato{r-configs-medidas} de 98\,304 (\dato{r-espacio-visto}). La
+    búsqueda por coordenadas cambia una ranura a la vez. Si la mejor exige
+    cambiar dos ranuras juntas, como en el Ejemplo~2.1 del enunciado, no la
+    vemos.
+  \item \textbf{Las diferencias pequeñas no son conclusiones.} Con 100
+    instancias y una precisión cercana a $0{,}18$, el error estándar de una
+    medida es $\sqrt{0{,}18\cdot0{,}82/100}\approx0{,}04$: cuatro aciertos.
+    Para comparar dos configuraciones sobre las \emph{mismas} instancias lo
+    que cuenta son las discordancias (las que una acierta y la otra no), y
+    con uno o dos aciertos de diferencia son muy pocas para concluir algo.
+    No damos por distintas configuraciones a esa distancia.
+    Lo que sí distinguimos son las opciones malas, que cuestan 8 o 10
+    aciertos.
+  \item \textbf{Los números dependen de la máquina y del lote.} Por eso se
+    entregan las respuestas completas y no solo los totales.
+  \item \textbf{Una semilla y un modelo.} Con temperatura 0 la semilla no
+    interviene; con temperatura mayor que 0 solo probamos la semilla 1.
+  \item \textbf{No sabemos qué nota dará el conjunto privado.} La
+    validación sugiere una mejora sobre la primera entrega (que obtuvo
+    $0{,}1769$ frente a un máximo indicado de $0{,}2007$), pero son otras
+    instancias y otra máquina.
+\end{itemize}
+
+\paragraph{Garantías aplicables al modelo real.} Las garantías de la Parte~1 (el
+óptimo certificado del \emph{backtracking}, el $1/2$ de la búsqueda local)
+suponen el modelo de unión de reglas conocido; con el oráculo real
+\textbf{no aplican}. De la Parte~2, la cota del reparto uniforme
+(proposición~\ref{prop:uniforme}) pide consultas independientes con
+reemplazo y una única mejor: la repetición de esta sección cumple las dos
+cosas (la mejor configuración medida es única). El teorema de
+\emph{Sequential Halving} pide además $B\ge|\C|\lceil\log_2|\C|\rceil$, que
+con \dato{rp-configs} configuraciones son 756 consultas: con $B=400$ no
+aplica. Y aun donde aplican, con brechas de uno o dos aciertos piden
+presupuestos mucho mayores que los nuestros. Lo que queda es evidencia
+empírica, y así la presentamos.

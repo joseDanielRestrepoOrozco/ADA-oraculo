@@ -1,0 +1,119 @@
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+\begin{enunafrase}
+Con el modelo conocido, el problema es difícil en teoría pero los tamaños del
+enunciado se resuelven exactos en milisegundos. Sin conocerlo, lo que decide
+es en qué se gastan las consultas, y ahí eliminar por rondas fue lo mejor
+que probamos: en el simulador y al repetir la comparación sobre las
+respuestas guardadas del modelo real.
+\end{enunafrase}
+
+\subsection{Resultados demostrados}
+
+\begin{enumerate}
+  \item \textbf{La cota del \emph{backtracking} es válida}
+    (lema~\ref{lema:cota}) y el algoritmo cuesta
+    $T(m,K,n,\rho)=O(K^m\,n\,\rho)$ en el peor caso
+    (sección~\ref{sec:T-backtracking}).
+  \item \textbf{\textsc{Prompt-Dec} es NP-difícil}, por reducción desde 3-SAT
+    construida sobre el propio modelo de opciones y reglas
+    (proposición~\ref{prop:np}).
+  \item \textbf{La búsqueda por coordenadas} cuesta $O(I\,m\,K\,n\,\rho)$
+    cuando $m\le n$ y, si llega a converger, garantiza la mitad del óptimo
+    cuando cada instancia exige una sola regla
+    (proposición~\ref{prop:local}). Con varias reglas por instancia no
+    garantiza nada: hay instancias donde queda en $1/q$ del óptimo
+    (sección~\ref{sec:contraejemplo}).
+  \item \textbf{La Parte~2 se mide en consultas}, no en tiempo de cómputo. El
+    reparto uniforme falla con probabilidad a lo sumo
+    $\sum_{c\ne c^*} e^{-s\Delta_c^2}$ cuando la mejor es única
+    (proposición~\ref{prop:uniforme}); la
+    eliminación sucesiva gasta a lo sumo $|\C|\,n_0\lfloor\log_2|\C|\rfloor$
+    consultas (sección~\ref{sec:eliminacion}).
+\end{enumerate}
+
+\subsection{Hallazgos experimentales}
+
+Esto no sale de ninguna demostración; lo vimos en los experimentos.
+
+\begin{itemize}
+  \item \textbf{La poda ahorra mucho, pero no cambia el crecimiento.} Con 10
+    categorías visita el \dato{poda-m10} del árbol y aun así, en la familia
+    que medimos, los nodos crecieron en promedio
+    \dato{poda-factor-por-categoria} veces por cada categoría entre 5 y 10.
+  \item \textbf{Una garantía de peor caso no describe el caso típico.} La
+    búsqueda voraz tiene garantía $1/2$ y en promedio quedó en
+    \dato{voraz-media}. Al revés: la cota de error de la Parte~2 es correcta
+    y, para la instancia base, no informa nada por debajo de
+    \dato{cota-unif-b1} consultas.
+  \item \textbf{Las metaheurísticas no hacen magia.} En la instancia trampa
+    su tasa de éxito cae cuando el espacio deja de caber en su presupuesto
+    de evaluaciones: con 16\,384 configuraciones y 2\,000 evaluaciones
+    acertaron \dato{trampa-recocido-m14} y \dato{trampa-genetico-m14}. El \emph{backtracking}, que sí usa la estructura, la
+    resuelve en \dato{convtrampa-nodos-exacto} nodos.
+  \item \textbf{Con ruido, <<la mejor>> es mucho pedir.} En la instancia base
+    ni el presupuesto del exhaustivo identifica siempre a $c^*$
+    (\dato{p2-id-unif-21600} con reparto uniforme). Pedir <<una de las
+    mejores>> y medir arrepentimiento es un objetivo alcanzable.
+  \item \textbf{El algoritmo con la garantía más citada no fue el mejor.}
+    UCB1 perdió contra \emph{Sequential Halving} incluso en arrepentimiento
+    acumulado (en total y por consulta hecha): nuestros presupuestos son
+    pequeños para el régimen que describe su garantía.
+  \item \textbf{El modelo real se parece más a la Parte~2 que a la Parte~1.}
+    No conocemos sus reglas, cada medida es una muestra de 100 instancias y
+    las diferencias entre las mejores configuraciones son del tamaño del
+    error de medida (sección~\ref{sec:real}).
+  \item \textbf{Un acierto más en búsqueda no es una mejora.} El segundo
+    arranque encontró una configuración con \dato{r2-elegida-aciertos}
+    aciertos contra \dato{r-elegida-aciertos}. En validación acertó
+    \dato{r-dec-val-candidata} contra \dato{r-dec-val-campana}. Entregamos
+    la de \dato{r-elegida-aciertos} aciertos en búsqueda, $\dato{r-entrega}$,
+    y para llegar ahí tuvimos que corregir una regla que habíamos escrito
+    mal (sección~\ref{sec:real-decision}).
+\end{itemize}
+
+\subsection{Recomendaciones de uso por escenario}
+
+\begin{center}
+\small
+\begin{tabular}{p{5.2cm}p{4.2cm}p{5.3cm}}
+\toprule
+Situación & Usaría & Y no usaría\\
+\midrule
+Conozco el modelo y $|\C|$ es de miles &
+\emph{Backtracking} con poda: da el óptimo y lo certifica &
+Una heurística: no hay nada que ganar\\
+Conozco el modelo, $|\C|$ es enorme y cada instancia exige una regla &
+Voraz o coordenadas: tienen garantía $1/2$ &
+Metaheurísticas: más parámetros y ninguna garantía\\
+Conozco el modelo, $|\C|$ es enorme y hay varias reglas por instancia &
+Coordenadas con varios puntos de partida &
+Un solo arranque: puede quedar en un óptimo local muy malo\\
+No conozco el modelo, tengo presupuesto fijo y holgado &
+\emph{Sequential Halving} &
+Reparto uniforme: desperdicia consultas en las malas\\
+No conozco el modelo y el presupuesto alcanza justo para la eliminación del enunciado (976 con $n_0=1$ en la base, menos que $|\C|\lceil\log_2|\C|\rceil$) &
+Eliminación sucesiva con $n_0=1$ &
+\emph{Sequential Halving}: su primera ronda queda sin consultas\\
+No conozco el modelo y el espacio no cabe en el presupuesto ni una vez
+(el caso real: \dato{r-espacio-visto} del espacio visto) &
+Búsqueda local con el oráculo, validando aparte &
+Cualquier método que necesite medir todas las configuraciones\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Limitaciones del trabajo}
+
+\begin{itemize}
+  \item Las instancias sintéticas son aleatorias. Otra forma de generarlas
+    (por ejemplo con opciones muy parecidas entre sí) puede cambiar cuánto
+    poda el exacto y qué tan bien les va a las heurísticas.
+  \item Las cotas de la Parte~2 suponen una única configuración óptima. Con
+    empates, que fueron frecuentes, no dicen nada.
+  \item Con el modelo real usamos un solo modelo, una semilla y 100
+    instancias de búsqueda. No afirmamos que la configuración entregada sea
+    la mejor que existe: vimos \dato{r-configs-medidas} de 98\,304, y entre
+    las mejores que medimos las diferencias son del tamaño del ruido.
+\end{itemize}

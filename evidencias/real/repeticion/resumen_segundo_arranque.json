@@ -1,0 +1,25 @@
+{
+ "partida": "backtracking",
+ "config_partida": {
+  "rol": 1,
+  "estrategia": 3,
+  "formato": 0,
+  "estilo": 5,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "aciertos_partida": 13,
+ "elegida": {
+  "rol": 1,
+  "estrategia": 4,
+  "formato": 0,
+  "estilo": 0,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "aciertos_busqueda_elegida": 19,
+ "agotado": false,
+ "consultas_nuevas": 0,
+ "consultas_nuevas_acumuladas": 0,
+ "segundos_gpu": 0.0
+}

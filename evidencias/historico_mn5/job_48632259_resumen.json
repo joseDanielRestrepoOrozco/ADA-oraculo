@@ -1,0 +1,197 @@
+{
+  "job": 48632259,
+  "fase": "bt",
+  "modelo": "local:/gpfs/projects/bsc08/bsc001997/vcfs_1000geno/hilo_integrado_anotacion/tests/heuristic_test/models/qwen17b:1ddb5b89ebc9",
+  "resultado_algoritmo": {
+    "precision": 0.14,
+    "config": {
+      "rol": 1,
+      "estrategia": 3,
+      "formato": 0,
+      "estilo": 5,
+      "cierre": 3,
+      "temperatura": 0.0
+    },
+    "consultas": 3920,
+    "reusadas": 140,
+    "llamadas": 75,
+    "segundos": 2187.2358582159504,
+    "agotado": true,
+    "extra": {
+      "visitados": 39,
+      "podados": 0,
+      "hojas": 31,
+      "motivo": "presupuesto insuficiente: faltan 100, quedan 80"
+    },
+    "precision_muestra_ultimo": 0.14,
+    "historial": [
+      0.0,
+      0.05,
+      0.05,
+      0.1,
+      0.0,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.05,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.1,
+      0.0,
+      0.0,
+      0.0,
+      0.1,
+      0.05,
+      0.0,
+      0.15,
+      0.05,
+      0.05,
+      0.1,
+      0.0,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.0,
+      0.05,
+      0.05,
+      0.08,
+      0.08,
+      0.07,
+      0.1,
+      0.08,
+      0.09,
+      0.09,
+      0.07,
+      0.08,
+      0.09,
+      0.05,
+      0.14,
+      0.08,
+      0.1,
+      0.09,
+      0.1,
+      0.08,
+      0.06,
+      0.09,
+      0.08,
+      0.14,
+      0.08,
+      0.11,
+      0.09,
+      0.09,
+      0.06,
+      0.06,
+      0.09,
+      0.09,
+      0.08,
+      0.05,
+      0.14
+    ]
+  },
+  "validacion": {
+    "config": {
+      "rol": 1,
+      "estrategia": 3,
+      "formato": 0,
+      "estilo": 5,
+      "cierre": 3,
+      "temperatura": 0.0
+    },
+    "precision": 0.23333333333333334,
+    "n": 30,
+    "trazas_3_sin_respuestas": [
+      {
+        "id": 711,
+        "violo": "keywords:no_adjacent_consecutive"
+      },
+      {
+        "id": 352,
+        "violo": "last_word:last_word_sent"
+      },
+      {
+        "id": 719,
+        "violo": "first_word:first_word_sent"
+      }
+    ]
+  },
+  "recursos": {
+    "estado_job": "success (exit=0)",
+    "slurm_job_id": "48632259",
+    "host": null,
+    "started_utc": "2026-11-06T11:36:28.905728+00:00",
+    "ended_utc": "2026-11-06T12:13:49.203709+00:00",
+    "elapsed_seconds": 2240.298,
+    "samples": 1084,
+    "allocated_cpus": 20,
+    "cpu_seconds_observed": 2223.63,
+    "cpu_percentage_of_allocation_observed": {
+      "max": 11.055,
+      "mean": 4.968
+    },
+    "rss_aggregate_mib": {
+      "max": 3974.273,
+      "mean": 1925.673
+    },
+    "gpu_memory_job_mib": {
+      "max": 8222.0,
+      "mean": 7122.314
+    },
+    "gpu_memory_device_mib": {
+      "max": 8233.0,
+      "mean": 7133.344
+    },
+    "gpu_utilization_device_pct": {
+      "max": 100.0,
+      "mean": 84.072
+    },
+    "gpu_power_device_w": {
+      "max": 398.55,
+      "mean": 279.228
+    },
+    "gpu_temperature_device_c": {
+      "max": 60.0,
+      "mean": 51.157
+    },
+    "gpu_device_energy_wh_estimate": 172.372,
+    "gpu_uuids_seen": [
+      "GPU-6a242bf8-8b7d-91c7-f970-f49f5ca1a567"
+    ],
+    "notas": [
+      "RSS agregada suma procesos y puede contar memoria compartida varias veces; no es USS.",
+      "La memoria GPU por PID se atribuye al job cuando nvidia-smi expone procesos visibles.",
+      "La utilización, temperatura, potencia y memoria GPU de dispositivo NO son exclusivas del job.",
+      "Los máximos son observados por muestreo; picos entre muestras pueden no aparecer.",
+      "Un valor null significa no disponible, no cero."
+    ],
+    "busqueda": {
+      "consultas_nuevas": 3920,
+      "algoritmos": {
+        "1 backtracking": {
+          "precision": 0.14,
+          "segundos": 2187.2358582159504,
+          "consultas": 3920,
+          "reusadas": 140,
+          "agotado": true
+        }
+      }
+    },
+    "validacion": {
+      "precision": 0.23333333333333334,
+      "n": 30
+    }
+  }
+}

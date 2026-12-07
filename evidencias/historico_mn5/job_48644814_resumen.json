@@ -1,0 +1,130 @@
+{
+  "job": 48644814,
+  "fase": "baseline",
+  "modelo": "local:/gpfs/projects/bsc08/bsc001997/vcfs_1000geno/hilo_integrado_anotacion/tests/heuristic_test/models/qwen17b:1ddb5b89ebc9",
+  "resultado_algoritmo": {
+    "precision": 0.13,
+    "config": {
+      "rol": 6,
+      "estrategia": 2,
+      "formato": 2,
+      "estilo": 7,
+      "cierre": 6,
+      "temperatura": 0.0
+    },
+    "consultas": 1200,
+    "reusadas": 100,
+    "llamadas": 13,
+    "segundos": 637.3231359580532,
+    "agotado": false,
+    "extra": {},
+    "precision_muestra_ultimo": 0.13,
+    "historial": [
+      0.03,
+      0.03,
+      0.08,
+      0.05,
+      0.1,
+      0.06,
+      0.07,
+      0.08,
+      0.04,
+      0.11,
+      0.05,
+      0.13,
+      0.13
+    ]
+  },
+  "validacion": {
+    "config": {
+      "rol": 6,
+      "estrategia": 2,
+      "formato": 2,
+      "estilo": 7,
+      "cierre": 6,
+      "temperatura": 0.0
+    },
+    "precision": 0.16666666666666666,
+    "n": 30,
+    "trazas_3_sin_respuestas": [
+      {
+        "id": 711,
+        "violo": "keywords:no_adjacent_consecutive"
+      },
+      {
+        "id": 677,
+        "violo": "punctuation:no_comma"
+      },
+      {
+        "id": 562,
+        "violo": "keywords:palindrome"
+      }
+    ]
+  },
+  "recursos": {
+    "estado_job": "success (exit=0)",
+    "slurm_job_id": "48644814",
+    "host": null,
+    "started_utc": "2026-11-06T15:13:35.661366+00:00",
+    "ended_utc": "2026-11-06T15:24:56.447462+00:00",
+    "elapsed_seconds": 680.786,
+    "samples": 329,
+    "allocated_cpus": 20,
+    "cpu_seconds_observed": 672.78,
+    "cpu_percentage_of_allocation_observed": {
+      "max": 10.947,
+      "mean": 4.956
+    },
+    "rss_aggregate_mib": {
+      "max": 4145.242,
+      "mean": 1933.772
+    },
+    "gpu_memory_job_mib": {
+      "max": 7966.0,
+      "mean": 7098.075
+    },
+    "gpu_memory_device_mib": {
+      "max": 7977.0,
+      "mean": 7111.131
+    },
+    "gpu_utilization_device_pct": {
+      "max": 100.0,
+      "mean": 84.994
+    },
+    "gpu_power_device_w": {
+      "max": 371.99,
+      "mean": 277.633
+    },
+    "gpu_temperature_device_c": {
+      "max": 55.0,
+      "mean": 49.928
+    },
+    "gpu_device_energy_wh_estimate": 51.12,
+    "gpu_uuids_seen": [
+      "GPU-f91a9cbd-bbdb-6e94-1056-9e5f378508b2"
+    ],
+    "notas": [
+      "RSS agregada suma procesos y puede contar memoria compartida varias veces; no es USS.",
+      "La memoria GPU por PID se atribuye al job cuando nvidia-smi expone procesos visibles.",
+      "La utilización, temperatura, potencia y memoria GPU de dispositivo NO son exclusivas del job.",
+      "Los máximos son observados por muestreo; picos entre muestras pueden no aparecer.",
+      "Un valor null significa no disponible, no cero."
+    ],
+    "busqueda": {
+      "consultas_nuevas": 1200,
+      "algoritmos": {
+        "baseline aleatoria": {
+          "precision": 0.13,
+          "segundos": 637.3231359580532,
+          "consultas": 1200,
+          "reusadas": 100,
+          "agotado": false
+        }
+      }
+    },
+    "validacion": {
+      "precision": 0.16666666666666666,
+      "n": 30
+    }
+  }
+}

@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+\input{preambulo.tex}
+\encabezado{Bitácora}
+
+% Una entrada: fecha, quién la escribe y título. El cuerpo va después.
+\newcounter{entrada}
+\newcommand{\entrada}[3]{%
+  \stepcounter{entrada}\vspace{0.6em}
+  \noindent\colorbox{black!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \textbf{Entrada \theentrada\ \textperiodcentered\ #3}\hfill{\small #1 \textperiodcentered\ \textbf{#2}}}}\par\nopagebreak}
+\newcommand{\intentamos}{\textbf{Qué intentamos.}\ }
+\newcommand{\paso}{\par\textbf{Qué pasó.}\ }
+\newcommand{\decidimos}{\par\textbf{Qué decidimos.}\ }
+
+\begin{document}
+\portada{Bitácora}{Registro de actividades, pruebas y correcciones}
+
+\begin{enunafrase}
+Esta bitácora cuenta el proyecto en orden: qué intentamos, qué salió mal,
+qué cambiamos y por qué. Las entradas están repartidas entre los dos
+integrantes y cada cifra se puede rastrear a un archivo de la entrega.
+\end{enunafrase}
+
+\section*{Guía de lectura}
+\begin{itemize}
+  \item Cada entrada tiene tres partes: \textbf{qué intentamos},
+    \textbf{qué pasó} y \textbf{qué decidimos}.
+  \item Las entradas se alternan entre \textbf{Diego} y \textbf{Jose}: firma
+    quien llevó esa tarea y el otro la revisó. No repartimos el proyecto por
+    partes; nos turnamos para que los dos conociéramos todo el trabajo.
+  \item La sección~\ref{sec:errores} junta los errores que cometimos; la
+    sección~\ref{sec:lecciones}, lo que haríamos distinto.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Etapa & Fechas & Entradas\\
+\midrule
+Primera entrega (búsqueda en MareNostrum 5) & hasta el 6 de noviembre & 1--3\\
+Lectura de la calificación y replanteo & 27 de noviembre & 4--6\\
+Parte 1 y Parte 2 sobre el modelo sintético & 27 y 28 de noviembre & 7--13\\
+Búsqueda con el modelo real en Colab & 27 y 28 de noviembre & 14--21\\
+Cierre & 28 de noviembre & 22--24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ===========================================================================
+\section{Primera entrega}
+
+\entrada{6 de noviembre}{Jose}{Cuatro búsquedas en MareNostrum 5}
+\intentamos Correr cuatro estrategias sobre el oráculo real (modelo
+\texttt{Qwen3-1.7B}, 100 instancias de búsqueda), cada una con su tope de
+consultas: \emph{backtracking} (4\,000), eliminación sucesiva (4\,000),
+búsqueda por coordenadas (3\,000) y búsqueda aleatoria (1\,200).
+\paso
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Estrategia & Aciertos en búsqueda & Validación ($n=30$) & Consultas nuevas & Minutos\\
+\midrule
+\emph{Backtracking} & 14/100 & 7/30 & 3\,920 & 36,5\\
+Eliminación sucesiva & 15/100 & 6/30 & 1\,902 & 52,0\\
+Coordenadas & 7/100 & 3/30 & 780 & 8,2\\
+Aleatoria & 13/100 & 5/30 & 1\,200 & 10,6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Un quinto intento (trabajo 48644675) murió antes de empezar: faltaba definir
+la variable de entorno con la carpeta raíz. No era un problema del algoritmo
+ni de la GPU. El \emph{backtracking} agotó su tope sin terminar.
+\decidimos Guardar los resúmenes de los cuatro trabajos (hoy en la carpeta
+\archivo{historico_mn5/} de las evidencias). \textbf{Error que no vimos
+entonces:}
+guardamos resúmenes y no las respuestas completas del modelo.
+
+\entrada{6 de noviembre}{Diego}{Selección de la configuración entregada}
+\intentamos Elegir una sola configuración entre las cuatro finalistas.
+\paso La de eliminación sucesiva tenía el mejor resultado en búsqueda
+(15/100), pero en la validación de 30 instancias la del \emph{backtracking}
+iba un acierto arriba (7 contra 6). Con 30 instancias, un acierto de
+diferencia no dice nada.
+\decidimos Entregar la de eliminación sucesiva: rol 4, estrategia 2, formato
+0, estilo 7, cierre 3, temperatura 0. En el informe dijimos que no se podía
+afirmar que un método fuera mejor que otro.
+
+\entrada{Tras la calificación}{Diego y Jose}{Calificación y comentarios del evaluador}
+\intentamos Entender la calificación de la primera entrega.
+\paso La configuración obtuvo 0,176871 en el conjunto privado; el máximo
+indicado fue 0,200680. Son 52 y 59 aciertos sobre 294 instancias: quedamos a
+7 aciertos. Las observaciones del evaluador se agrupan en cuatro problemas:
+\begin{enumerate}
+  \item \textbf{Informe.} No construíamos el modelo de opciones y reglas, y
+    la <<Parte~2>> era la validación de una configuración ya elegida, no el
+    problema de repartir consultas ruidosas.
+  \item \textbf{Código.} El ejecutor importaba dos módulos que no
+    entregamos. Sin ellos no corría nada.
+  \item \textbf{Cuadernos.} El de evaluación se detenía por esos módulos y,
+    además, medía una partición del archivo en vez de todas las instancias.
+    El de búsqueda solo mostraba tablas históricas.
+  \item \textbf{Evidencia.} Había resúmenes, no las salidas originales.
+\end{enumerate}
+\decidimos No remendar. Rehacer la entrega desde el enunciado 2026-B,
+conservando lo que el evaluador marcó como correcto: las dos direcciones de
+la reducción, la separación entre consultas y memoria de GPU, y la
+separación entre supuestos, límites y garantías.
+
+% ===========================================================================
+\section{Replanteo}
+
+\entrada{27 de noviembre}{Diego}{Relectura detallada del enunciado}
+\intentamos Comparar, punto por punto, lo que pide el enunciado 2026-B con
+lo que habíamos entregado.
+\paso Encontramos tres desajustes de fondo:
+\begin{itemize}
+  \item La reducción pedida es desde 3-SAT hacia el \emph{modelo de opciones
+    y reglas}. La nuestra iba hacia un evaluador genérico y además usaba $m$
+    y $n$ al revés que el enunciado.
+  \item Todo el análisis formal se pide sobre instancias \emph{sintéticas}.
+    El modelo real es opcional. Nosotros habíamos hecho lo contrario: todo
+    con el modelo real y nada sintético.
+  \item La Parte~2 tiene su propia formalización, con presupuesto $B$ y
+    objetivo de identificación, y cinco cosas por demostrar.
+\end{itemize}
+\decidimos Orden de trabajo: primero el modelo sintético y sus pruebas,
+después los experimentos, después el modelo real. Un archivo pequeño por
+tema en \archivo{codigo/} y nada que no pida el enunciado.
+
+\entrada{27 de noviembre}{Jose}{Los dos módulos faltantes}
+\intentamos Averiguar qué eran exactamente los módulos ausentes.
+\paso El ejecutor les pedía \texttt{Oraculo}, \texttt{CATALOGO},
+\texttt{cargar\_datos}, \texttt{cargar\_modelo}, \texttt{dividir} y
+\texttt{entrega}: justo lo que traen los archivos del curso
+(\texttt{oraculo.py} y \texttt{ayudas.py}). Eran esos archivos con otro
+nombre, y solo vivían en la carpeta del clúster. Por eso nunca llegaron al
+repositorio.
+\decidimos Incluir los archivos del curso en la raíz, \textbf{sin
+modificarlos}, y escribir nuestro código encima de ellos. El oráculo se
+consulta, no se abre. Lo único externo que queda son paquetes de
+\texttt{pip}, los verificadores públicos de \texttt{open-instruct} y los
+pesos del modelo. Los dos primeros los baja
+\archivo{codigo/preparar_colab.sh}; los pesos los descarga
+\texttt{cargar\_modelo}, del curso, desde Hugging Face la primera vez.
+
+\entrada{27 de noviembre}{Diego}{Construcción de un ejemplo ilustrativo}
+\intentamos Explicar el modelo sin fórmulas antes de escribir una línea de
+código.
+\paso Armamos el ejemplo de 2 categorías, 4 reglas y 4 instancias que abre
+el informe. Al hacerlo a mano apareció lo que vuelve difícil el problema:
+una opción que no sirve con una pareja y es la mejor con otra.
+\decidimos Usar ese ejemplo en el informe, en el manual de usuario y como
+primera prueba automática.
+
+% ===========================================================================
+\section{Modelo sintético}
+
+\entrada{27 de noviembre}{Jose}{Algoritmo exacto y criterio de conteo de nodos}
+\intentamos Implementar el \emph{backtracking} con poda y contar nodos para
+comparar con el peor caso.
+\paso Dos tropiezos:
+\begin{itemize}
+  \item <<Cuántos nodos visita>> no es obvio: ¿cuenta un nodo al que se le
+    calculó la cota y se podó enseguida? Decidimos que sí, porque ese
+    cálculo es el trabajo que cuesta. Así, sin poda, el contador da
+    exactamente el tamaño del árbol.
+  \item Para medir el peor caso necesitábamos una instancia donde la poda no
+    cortara nunca. La primera idea (instancias aleatorias difíciles) no lo
+    garantizaba. Construimos una a propósito: dos reglas que solo cubren dos
+    opciones distintas de la \emph{última} categoría.
+\end{itemize}
+\decidimos Dejar la familia del peor caso en el generador y verificar en las
+pruebas que ahí se visita el árbol completo.
+
+\entrada{27 de noviembre}{Diego}{Efecto del orden de exploración de los hijos}
+\intentamos Visitar primero el hijo de mayor cota, esperando podar más.
+\paso Ayuda en promedio, pero no siempre: en 8 de 180 instancias visitó
+\emph{más} nodos. Un hijo con cota alta puede no tener nada bueno debajo.
+\decidimos Dejarlo como opción (\texttt{ordenar=True}) y reportar las dos
+variantes, sin vender el orden como mejora segura.
+
+\entrada{27 de noviembre}{Jose}{Familia de prueba que favorecía a la poda}
+\intentamos Medir cuánto poda el \emph{backtracking} con 10 categorías de 3
+opciones.
+\paso La poda se veía espectacular. Sospechoso. Revisamos el óptimo: en las
+20 semillas resolvía las 150 instancias. Con tantas opciones cubriendo
+reglas al azar, cualquier combinación razonable lo cubría todo y la primera
+hoja buena cerraba la búsqueda.
+\decidimos Bajar la probabilidad de cobertura a medida que crece $m$, para
+que el óptimo quede lejos del máximo. Con esa familia la poda sigue
+ahorrando (visita el 3\,\% del árbol con $m=10$), pero los nodos visitados
+siguen creciendo cerca de $1{,}9$ veces por categoría.
+
+\entrada{27 de noviembre}{Diego}{Simulador ruidoso y presupuesto insuficiente}
+\intentamos Implementar el oráculo ruidoso, el reparto uniforme, la
+eliminación sucesiva y la versión de presupuesto fijo.
+\paso Con $B=144$ la versión de presupuesto fijo se comportaba raro. La
+causa: reparte $B$ entre 8 rondas y entre las sobrevivientes, y con menos de
+$144\cdot8=1\,152$ consultas a cada configuración le toca \emph{cero} en la
+primera ronda. La mitad se descarta al azar.
+\decidimos No esconderlo: es un límite real del algoritmo. Los empates se
+rompen al azar (si ganara siempre el índice más bajo, las primeras
+configuraciones tendrían ventaja gratis) y el informe muestra ese tramo.
+
+\entrada{28 de noviembre}{Jose}{Dos errores propios en los experimentos}
+\intentamos Correr todos los experimentos sintéticos y leer las figuras
+antes de escribir una conclusión.
+\paso Encontramos dos errores propios:
+\begin{itemize}
+  \item \textbf{La temperatura copiaba al rol.} El generador de la variante
+    con temperatura usaba la misma semilla que la instancia base, así que
+    los tres niveles de temperatura cubrían exactamente lo mismo que las
+    tres primeras opciones de rol. Lo delató que las 50 instancias mostraban
+    el mismo patrón. Le dimos semilla propia y repetimos todo.
+  \item \textbf{La trampa era demasiado pequeña.} Probamos las
+    metaheurísticas en el contraejemplo con $m$ hasta 8 (256
+    configuraciones) y 2\,000 evaluaciones: claro que lo encontraban.
+    Extendimos hasta $m=14$ y ahí se ve la caída: 20/20, 18/20, 15/20, 7/20
+    y 0/20 para el recocido.
+\end{itemize}
+\decidimos Regla para el resto del trabajo: ningún número entra al informe
+escrito a mano. Un programa (\archivo{codigo/tablas.py}) lee los archivos de
+resultados y escribe las cifras que cita el texto.
+
+\entrada{28 de noviembre}{Diego}{Cotas teóricas no informativas}
+\intentamos Dibujar las cotas de error del reparto uniforme y de
+\emph{Sequential Halving} encima de lo observado, como pide el enunciado.
+\paso Las dos cotas valían 1 en todos los presupuestos, hasta 21\,600
+consultas. Pensamos que era un error del código. No lo era: la brecha entre
+la mejor y la segunda configuración es $0{,}018$, y con esa brecha la cota
+uniforme recién baja de 1 con \dato{cota-unif-b1} consultas.
+\decidimos Tres cosas: (1) decirlo tal cual en el informe; (2) calcular desde
+qué presupuesto cada cota empieza a informar; (3) buscar una instancia con
+brechas grandes para mostrar las cotas funcionando. En esa instancia las dos
+se cumplen y la uniforme resulta más ajustada que la de
+\emph{Sequential Halving}.
+
+\entrada{28 de noviembre}{Jose}{UCB1: dos resultados inesperados}
+\intentamos Confirmar dos cosas que dábamos por hechas: que el tiempo de
+UCB1 crece con $B\cdot|\C|$ y que UCB1 gana en arrepentimiento acumulado.
+\paso Ninguna salió a la primera.
+\begin{itemize}
+  \item \textbf{El costo.} Con 144 y 432 configuraciones el tiempo era casi
+    igual. El costo fijo de cada paso tapaba el recálculo de índices.
+    Repetimos con espacios de hasta 65\,536 configuraciones y ahí sí apareció
+    la recta: \dato{ucb-nano-por-config}~ns por configuración y por paso.
+  \item \textbf{El arrepentimiento acumulado.} \emph{Sequential Halving}
+    acumuló menos arrepentimiento que UCB1 (\dato{acum-sh-16128} contra
+    \dato{acum-ucb-16128} con 16\,128 consultas). Con unas 112 consultas por
+    configuración, UCB1 todavía está explorando casi parejo.
+\end{itemize}
+\decidimos Reportar las dos cosas como pasaron. La garantía de UCB1 es
+cierta, pero habla de presupuestos mucho mayores que los nuestros.
+
+% ===========================================================================
+\section{Modelo real en Colab}
+
+\entrada{27 de noviembre}{Diego}{Plan definido antes de la primera consulta}
+\intentamos Evitar el vicio de ajustar el procedimiento después de ver
+resultados.
+\paso Escribimos el procedimiento en el encabezado de
+\archivo{codigo/busqueda_real.py} antes de consultar: medir de nuevo los
+cuatro finalistas, búsqueda por coordenadas desde la configuración
+entregada, elegir por búsqueda, validar sin usar la validación para elegir,
+y probar dos temperaturas. Tope: 12\,000 consultas nuevas. (Nota posterior:
+eso vale dentro de la campaña. La decisión final de qué entregar sí usó la
+validación, como veto; está en la entrada 20.)
+\decidimos Cada evaluación deja una línea en un registro y las respuestas
+completas del modelo quedan en el caché. Esta vez sí.
+
+\entrada{27 de noviembre}{Jose}{Dos incidentes operativos}
+\intentamos Lanzar la búsqueda en una GPU A100 de Colab.
+\paso
+\begin{itemize}
+  \item \textbf{Lanzamos el trabajo dos veces.} Una celda se volvió a
+    ejecutar sin querer y quedaron dos procesos peleando por la GPU y
+    escribiendo el mismo registro. Los detuvimos, borramos el registro y
+    relanzamos uno solo. En el caché quedaron \dato{r-cache-sobrantes}
+    respuestas ya generadas. Eran válidas y la corrida las reutilizó: por
+    eso su primera evaluación anota 68 consultas nuevas y no 100.
+  \item \textbf{Iba lento.} Con lotes de 32 \emph{prompts} avanzaba a 1,6
+    instancias por segundo. La GPU estaba casi vacía. Subimos el lote a 96 y
+    pasó a 4,7.
+\end{itemize}
+\decidimos Antes de lanzar, comprobar que no hay otro proceso vivo. Y
+distinguir tres cosas que antes mezclábamos: el tope de \emph{consultas}
+(nuestro, 12\,000), el tamaño de \emph{lote} y el límite de \emph{memoria}
+por lote del oráculo (que no es un presupuesto de consultas).
+
+\entrada{28 de noviembre}{Diego}{Mismos \emph{prompts}, cifras distintas}
+\intentamos Empezar por lo seguro: medir en Colab los cuatro finalistas de
+la primera entrega, esperando los mismos aciertos que en MareNostrum~5.
+\paso No salieron iguales. La entregada repitió sus \dato{r-a100-sh}
+aciertos, pero el \emph{backtracking} pasó de \dato{r-mn5-bt} a
+\dato{r-a100-bt}, coordenadas de \dato{r-mn5-cs} a \dato{r-a100-cs} y la
+aleatoria de \dato{r-mn5-al} a \dato{r-a100-al}. Mismo modelo, mismas
+instancias, temperatura 0. Lo que cambia es la máquina y el tamaño de lote:
+alcanza para que alguna respuesta cambie una palabra y rompa una
+restricción.
+\decidimos (1) No copiar ningún número viejo: todo lo que se compara se mide
+en la misma corrida. (2) Agregar al final una prueba de robustez con el
+tamaño de lote del cuaderno del curso. (3) Tratar diferencias de 1 a 3
+aciertos como ruido.
+
+\entrada{28 de noviembre}{Jose}{Primera búsqueda: un solo movimiento}
+\intentamos Búsqueda por coordenadas desde la configuración entregada,
+$(4,2,0,7,3)$.
+\paso En toda la primera pasada (\dato{r-vecinas-1} vecinas medidas) solo un
+cambio mejoró: el rol 4 por el rol 1, de \dato{r-a100-sh} a
+\dato{r-elegida-aciertos} aciertos. La segunda pasada no movió nada y salió
+gratis, porque todas sus vecinas ya estaban en el caché. Gastó
+\dato{r-nuevas-1} consultas en \dato{r-min-1} minutos de GPU. En validación,
+que en la campaña no se usó para elegir, la nueva acertó \dato{r-val-elegida} de
+\dato{r-val-n} y la anterior \dato{r-val-anterior}. Las temperaturas
+$0{,}3$ y $0{,}7$ no mejoraron (\dato{r-temp-03} y \dato{r-temp-07}).
+\decidimos Anotar también lo que \emph{no} sirvió: casi cualquier cambio de
+formato o de cierre parte el resultado a la mitad (el peor vecino acertó
+\dato{r-peor-vecina}). Saber qué opciones no tocar resultó tan útil como
+encontrar la mejora.
+
+\entrada{28 de noviembre}{Diego y Jose}{Posible óptimo local: segundo arranque}
+\intentamos La búsqueda había convergido usando menos de la mitad del tope.
+Diego insistió en que, según nuestro propio informe, la búsqueda local se
+puede quedar atascada. Decidimos repetirla desde otro punto: el mejor de los
+otros finalistas, $\dato{r2-partida}$.
+\paso Llegó a $\dato{r2-elegida}$ con \dato{r2-elegida-aciertos} aciertos,
+uno más que la primera. Lo interesante es el camino: pasó por
+$(1,2,0,0,3)$, una configuración que la primera búsqueda había medido,
+\emph{empatado} y descartado por la regla de no moverse con empate. Desde ahí
+la estrategia 4 sube a \dato{r-e4-estilo0}; desde donde estaba la primera
+búsqueda, la misma estrategia da \dato{r-e4-estilo7}.
+\decidimos Dos cosas. Declarar esta etapa como lo que es: no estaba en el
+plan y se añadió después de ver un resultado (su registro va aparte). Y no
+cantar victoria por un acierto: 19 contra 18 es ruido hasta que se demuestre
+lo contrario. Total gastado: \dato{r-nuevas-total} de \dato{r-tope}
+consultas.
+
+\entrada{28 de noviembre}{Diego}{Parte 2 con respuestas reales}
+\intentamos Aprovechar que el registro guarda qué instancias acertó cada
+configuración: con eso se puede repetir la comparación de la Parte~2 sobre
+datos reales sin gastar GPU.
+\paso Sobre las \dato{rp-configs} configuraciones medidas, el orden fue el
+mismo que en el simulador: \emph{Sequential Halving}, luego UCB1, luego el
+reparto uniforme. Con 1\,600 consultas (\dato{rp-min-1600} minutos de GPU)
+\emph{Sequential Halving} queda a \dato{rp-arr-sh-1600} de la mejor; medirlas
+todas cuesta \dato{rp-min-exhaustivo} minutos.
+\decidimos Incluirlo en el informe con su advertencia: esto compara cómo
+repartir consultas entre configuraciones que ya habíamos elegido medir. No
+dice nada de las que nunca medimos.
+
+\entrada{28 de noviembre}{Diego y Jose}{Robustez y corrección de la regla de decisión}
+\intentamos Decidir qué entregar. Había dos ganadoras: la de la campaña
+planificada, $\dato{r-elegida}$, y la del segundo arranque,
+$\dato{r-candidata}$. Volvimos a medir las mejores con el lote del cuaderno
+del curso (16) y aplicamos las dos reglas que teníamos escritas: candidata
+por suma de aciertos en los dos lotes, y veto por validación.
+\paso
+\begin{itemize}
+  \item \textbf{La robustez salió bien:} con temperatura 0 ninguna cambió
+    más de un acierto entre lotes. La de temperatura $0{,}7$ perdió
+    \dato{r-robustez-max-dif}.
+  \item \textbf{La regla tal como estaba eligió la del segundo arranque:}
+    \dato{r-dec-val-candidata} de \dato{r-val-n} en validación contra
+    \dato{r-dec-val-anterior} de la primera entrega. Ya íbamos a escribir
+    \archivo{entrega.json}.
+  \item \textbf{Jose notó el hueco:} el veto solo comparaba contra la
+    primera entrega. La ganadora de la campaña planificada había acertado
+    \dato{r-val-elegida} en esa misma validación y la regla no la miraba.
+    La medimos también con lote 16: \dato{r-dec-val-campana}.
+\end{itemize}
+\decidimos Corregir la regla (el mismo veto, en cadena: primera entrega,
+ganadora de la campaña, candidata) y dejar escrito que la corrección fue
+\emph{después} de ver el resultado. El cuaderno calcula las dos reglas y
+guarda lo que entrega cada una. Entregamos $\dato{r-entrega}$. Instancia por
+instancia, acierta \dato{r-dec-gana-candidata} que la otra falla y falla
+\dato{r-dec-pierde-candidata}. El acierto de ventaja del segundo arranque
+era ruido, tal como sospechábamos, y casi lo entregamos igual.
+
+\entrada{28 de noviembre}{Jose}{Ejecución completa de los dos cuadernos}
+\intentamos Dejar los cuadernos ejecutados con la copia que se entrega, que
+era justo lo que faltaba la primera vez.
+\paso
+\begin{itemize}
+  \item \textbf{Cuaderno 01:} repite la búsqueda completa leyendo el caché y
+    la compara con la corrida original, evaluación por evaluación: 188
+    evaluaciones, 0 con resultado distinto. Después mide robustez y
+    validación en la GPU y escribe \archivo{entrega.json}.
+  \item \textbf{Cuaderno 02:} ya no usa \texttt{dividir()} ni
+    \texttt{validar()}. Califica \emph{todas} las instancias del archivo:
+    \dato{r-eval-aciertos} de \dato{r-eval-n} (\dato{r-eval-pct});
+    \dato{r-eval-busqueda} en búsqueda, \dato{r-eval-validacion} en
+    validación y \dato{r-eval-descartada} en las descartadas.
+\end{itemize}
+\decidimos Contar todo lo que fue a la GPU, no solo la búsqueda: el tope de
+\dato{r-tope} cubría la búsqueda (\dato{r-nuevas-total}); la robustez y la
+validación con lote 16 sumaron \dato{r-cache-lote16} consultas y la
+calificación \dato{r-cache-evaluacion}. Cada grupo tiene su propio caché de
+respuestas.
+
+% ===========================================================================
+\section{Cierre}
+
+\entrada{28 de noviembre}{Diego y Jose}{Revisión dirigida a encontrar errores}
+\intentamos Pasar las demostraciones por una revisión independiente, línea
+por línea, con una sola instrucción: encontrar errores.
+\paso Las cuentas estaban bien (se recalcularon las tablas de rondas, los
+976, 3\,344 y 6\,370, los 269 y 701 nodos, las dos direcciones de la
+reducción). Lo que apareció fueron afirmaciones más fuertes de lo
+demostrado:
+\begin{itemize}
+  \item Decíamos que la reducción toma $O(mn)$ sin aclarar cómo se guardan
+    las instancias; con vectores de bits es $O(mn+n^2)$.
+  \item Citábamos la garantía de \emph{Sequential Halving} sin sus
+    condiciones (mejor única, consultas independientes, presupuesto mínimo)
+    y sin decir que no cubre el algoritmo del enunciado.
+  \item Comparábamos las dos cotas solo por el exponente. Para un
+    presupuesto concreto también pesa el factor de adelante.
+  \item Escribimos que con P~$\ne$~NP <<ningún algoritmo evita el crecimiento
+    exponencial>>. Lo demostrado es que no hay algoritmo polinomial.
+\end{itemize}
+\decidimos Corregir las 25 observaciones, una por una. Ninguna cambió un
+resultado; todas cambiaron una frase. Preferimos una afirmación más modesta
+y cierta.
+
+\entrada{28 de noviembre}{Diego}{Reproducción completa desde una carpeta limpia}
+\intentamos Hacer lo que haría quien califica: copiar solo lo que se entrega
+a una carpeta nueva, sin nuestro entorno, y seguir el \archivo{README.md}
+paso por paso.
+\paso
+\begin{itemize}
+  \item Instalar los tres paquetes de \archivo{requisitos.txt} y correr las
+    pruebas: 57 pasan.
+  \item Repetir los experimentos: 34 segundos la Parte~1 y unos 7 minutos la
+    Parte~2.
+  \item Regenerar los números del informe y compararlos con los entregados.
+    De 405 cifras, todas las que son conteos salieron
+    idénticas. Solo cambiaron las que son \emph{tiempos} (milisegundos y
+    pendientes ajustadas): la máquina estaba menos ocupada y todo corrió
+    cerca del doble de rápido.
+\end{itemize}
+\decidimos Decirlo en el informe y en el \archivo{README.md}: los conteos se
+reproducen exactos, los tiempos no. Es la misma lección del modelo real en
+pequeño: un número que depende de la máquina se entrega con su evidencia, no
+con la promesa de que saldrá igual.
+
+\entrada{28 de noviembre}{Jose}{Reproducibilidad sin intervención del equipo}
+\intentamos Una segunda revisión independiente, esta vez de la entrega
+completa: abrir cada archivo como lo haría quien califica y buscar dónde se
+rompe.
+\paso Las cuentas cuadraron (cachés, registros, repetición, calificación).
+Lo que apareció fueron cuatro cosas que nosotros ya no veíamos:
+\begin{itemize}
+  \item \textbf{Un caché que podía mentir.} El oráculo reconoce una
+    instancia en el caché solo por su \texttt{id}. El cuaderno 02 usaba
+    siempre el mismo archivo de caché: si alguien lo corría con otro archivo
+    de instancias que repitiera \texttt{id}, leería nuestras respuestas
+    viejas sin avisar. Ahora cada archivo de instancias usa su propio caché
+    y su propio archivo de resultado.
+  \item \textbf{Una ruta que solo funcionaba con GitHub.} Si el repositorio
+    no está publicado, los cuadernos no tenían de dónde clonar. El manual de
+    usuario explica ahora la ruta con el archivo comprimido.
+  \item \textbf{Frases que ya no eran ciertas.} <<La validación no se usa
+    para elegir>> era verdad en la campaña y dejó de serlo en la decisión
+    final. Corregimos cada sitio donde aparecía.
+  \item \textbf{Una dirección de descarga que no era la del curso}, en un
+    respaldo de \archivo{preparar_colab.sh} que nunca se ejecutaba. La
+    quitamos: los archivos del curso ya vienen en la entrega.
+\end{itemize}
+\decidimos Volver a ejecutar el cuaderno 02 con la celda corregida: mismo
+resultado, \dato{r-eval-aciertos} de \dato{r-eval-n}, esta vez leyendo el
+caché. Su primera ejecución, la que generó las respuestas en la GPU, queda
+como evidencia (\archivo{cuaderno02_primera_ejecucion.ipynb}). En el
+cuaderno 01 y en \archivo{busqueda_real.py} solo cambiaron textos y
+comentarios, así que no hizo falta repetirlos.
+
+Las dos correcciones las probamos en Colab, no solo las escribimos.
+Descomprimimos la entrega en una carpeta vacía y ejecutamos el cuaderno 02
+sin clonar nada: \dato{r-eval-aciertos} de \dato{r-eval-n}, igual que
+antes. Después lo corrimos con un archivo de 5 instancias con otro nombre:
+creó un caché propio con 5 respuestas y dejó intacto el resultado original.
+(El archivo comprimido de esa prueba llevaba solo lo que el cuaderno usa; el
+completo no lo pudimos subir desde nuestra herramienta.)
+
+Y una más, que encontramos nosotros al releer esta misma página: todos los
+signos de apertura de interrogación de los PDF salían como el símbolo de la
+libra esterlina. El compilador no pasaba por el paquete de codificación.
+Fueron dos líneas en el preámbulo; llevaba así desde el primer PDF y nadie lo
+había visto. Leer el PDF, no solo el fuente.
+
+% ===========================================================================
+\section{Errores cometidos}
+\label{sec:errores}
+
+Los juntamos aquí porque son lo más útil de la bitácora. Ninguno era difícil
+de evitar; todos costaron tiempo.
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{4.4cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+Error & Cómo lo descubrimos & Qué cambiamos\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Entregar un ejecutor que importaba dos módulos que no estaban en el
+repositorio (entrada 1) &
+Por la calificación: sin ellos no corría nada &
+Los archivos del curso van en la raíz, sin modificar, y las pruebas corren
+con lo entregado\\
+Guardar resúmenes y no las respuestas del modelo (entrada 1) &
+Al querer comparar una corrida vieja con una nueva: no había con qué &
+El caché con el texto completo de cada respuesta es parte de la entrega\\
+Hacer todo con el modelo real y nada con el sintético (entrada 4) &
+Releyendo el enunciado junto a la calificación &
+El orden se invirtió: primero el modelo y sus pruebas, después lo real\\
+La variante con temperatura copiaba las opciones de rol (entrada 11) &
+Las 50 instancias mostraban el mismo patrón, demasiado regular &
+Semilla propia para la sexta categoría y todos los experimentos repetidos\\
+Una familia de prueba donde todo se resolvía (entrada 9) &
+La poda se veía demasiado buena &
+Revisar el valor del óptimo antes de creerle a un tiempo\\
+Probar las metaheurísticas en una trampa que cabía en su presupuesto
+(entrada 11) &
+Acertaban siempre; no podía ser &
+Tamaños hasta que la búsqueda a ciegas deje de alcanzar\\
+Lanzar dos veces el mismo trabajo en la GPU (entrada 15) &
+Dos procesos escribiendo el mismo registro &
+Comprobar que no hay otro proceso vivo antes de lanzar\\
+Creer que <<determinista>> era <<reproducible en cualquier máquina>>
+(entrada 16) &
+Los finalistas de la primera entrega no repitieron sus números &
+Comparar solo lo medido en las mismas condiciones y medir la robustez al
+lote\\
+Una regla de decisión que no miraba a todas las aspirantes (entrada 20) &
+Al aplicarla: iba a entregar una configuración peor en validación &
+Veto en cadena sobre las tres, con la corrección declarada\\
+Un solo caché para calificar cualquier archivo de instancias (entrada 24) &
+En la revisión de la entrega: el caché reconoce la instancia solo por su
+\texttt{id} &
+Un caché y un archivo de resultado por cada archivo de instancias\\
+\end{longtable}
+\end{center}
+
+% ===========================================================================
+\section{Lecciones aprendidas}
+\label{sec:lecciones}
+
+\begin{enumerate}
+  \item \textbf{Leer el enunciado con la rúbrica al lado desde el primer
+    día.} La primera entrega respondía una pregunta que nadie había hecho.
+  \item \textbf{Empezar por un ejemplo que se resuelve a mano.} El de 2
+    categorías y 4 reglas nos aclaró el modelo más rápido que cualquier
+    fórmula, y después sirvió de primera prueba automática.
+  \item \textbf{Escribir el procedimiento antes de medir.} Con el modelo
+    real lo hicimos y eso nos ahorró discutir, después, qué resultado
+    <<valía>>. Lo que añadimos o corregimos después (el segundo arranque, la
+    regla de entrega) quedó declarado como tal.
+  \item \textbf{Guardar siempre la salida completa.} Ocupa poco y es la
+    diferencia entre poder auditar un número y tener que creerlo.
+  \item \textbf{Desconfiar de lo que sale demasiado bien.} Tres de nuestros
+    errores se delataron así: una poda perfecta, unas metaheurísticas que
+    nunca fallaban y un patrón idéntico en 50 instancias.
+\end{enumerate}
+
+\paragraph{Distribución del trabajo.} Nos turnamos las tareas en lugar de
+repartir el proyecto por partes. Diego: modelo, reducción, heurísticas,
+simulador ruidoso y cotas de la Parte~2, plan de la búsqueda real y
+comparación con la primera entrega, informe y manual de usuario. Jose:
+algoritmo exacto, experimentos de la Parte~1, UCB1, ejecución de la búsqueda
+en Colab, cuadernos y manual técnico. Las demostraciones y esta bitácora las
+revisamos los dos.
+
+\end{document}

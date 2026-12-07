@@ -1,0 +1,2273 @@
+{
+ "entrega": {
+  "grupo": "G07",
+  "config": {
+   "rol": 1,
+   "estrategia": 2,
+   "formato": 0,
+   "estilo": 7,
+   "cierre": 3,
+   "temperatura": 0.0
+  },
+  "semana": 6
+ },
+ "datos": "datos_visibles.json",
+ "modelo": "qwen17b",
+ "semilla": 1,
+ "lote": 16,
+ "instancias": 450,
+ "aciertos": 122,
+ "precision": 0.27111111111111114,
+ "por_instancia": [
+  {
+   "id": 305,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 306,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 307,
+   "acierto": false,
+   "violo": "length_constraints:number_words"
+  },
+  {
+   "id": 308,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 309,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 310,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 311,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 312,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 313,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 314,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 315,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 316,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 317,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 318,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 319,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 320,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 321,
+   "acierto": false,
+   "violo": "punctuation:no_comma"
+  },
+  {
+   "id": 322,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 323,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 324,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 325,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 326,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 327,
+   "acierto": false,
+   "violo": "change_case:english_lowercase"
+  },
+  {
+   "id": 328,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 329,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 330,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 331,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 332,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 333,
+   "acierto": false,
+   "violo": "detectable_content:postscript"
+  },
+  {
+   "id": 334,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 335,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 336,
+   "acierto": false,
+   "violo": "keywords:frequency"
+  },
+  {
+   "id": 337,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 338,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 339,
+   "acierto": false,
+   "violo": "detectable_content:postscript"
+  },
+  {
+   "id": 340,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 341,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 342,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 343,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 344,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 345,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 346,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 347,
+   "acierto": false,
+   "violo": "detectable_content:number_placeholders"
+  },
+  {
+   "id": 348,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 349,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 350,
+   "acierto": false,
+   "violo": "keywords:existence"
+  },
+  {
+   "id": 351,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 352,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 353,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 354,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 355,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 356,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 357,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 358,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 359,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 360,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 361,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 362,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 363,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 364,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 365,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 366,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 367,
+   "acierto": false,
+   "violo": "last_word:last_word_answer"
+  },
+  {
+   "id": 368,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 369,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 370,
+   "acierto": false,
+   "violo": "language:response_language"
+  },
+  {
+   "id": 371,
+   "acierto": false,
+   "violo": "language:response_language"
+  },
+  {
+   "id": 372,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 373,
+   "acierto": false,
+   "violo": "change_case:capital_word_frequency"
+  },
+  {
+   "id": 374,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 375,
+   "acierto": false,
+   "violo": "detectable_format:constrained_response"
+  },
+  {
+   "id": 376,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs"
+  },
+  {
+   "id": 377,
+   "acierto": false,
+   "violo": "language:response_language"
+  },
+  {
+   "id": 378,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 379,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 380,
+   "acierto": false,
+   "violo": "keywords:existence"
+  },
+  {
+   "id": 381,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 382,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 383,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 384,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 385,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 386,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 387,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 388,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 389,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 390,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 391,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 392,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 393,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 394,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 395,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 396,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 397,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 398,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 399,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 400,
+   "acierto": false,
+   "violo": "combination:two_responses"
+  },
+  {
+   "id": 401,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 402,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 403,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 404,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 405,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 406,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 407,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 408,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs"
+  },
+  {
+   "id": 409,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 410,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 411,
+   "acierto": false,
+   "violo": "first_word:first_word_answer"
+  },
+  {
+   "id": 412,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 413,
+   "acierto": false,
+   "violo": "detectable_format:json_format"
+  },
+  {
+   "id": 414,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 415,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 416,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 417,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 418,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 419,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 420,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 421,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 422,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 423,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 424,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 425,
+   "acierto": false,
+   "violo": "startend:quotation"
+  },
+  {
+   "id": 426,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 427,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 428,
+   "acierto": false,
+   "violo": "keywords:word_count_different_numbers"
+  },
+  {
+   "id": 429,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 430,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 431,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 432,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 433,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 434,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 435,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 436,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 437,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 438,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 439,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 440,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 441,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 442,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 443,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 444,
+   "acierto": false,
+   "violo": "keywords:existence"
+  },
+  {
+   "id": 445,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 446,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 447,
+   "acierto": false,
+   "violo": "punctuation:no_comma"
+  },
+  {
+   "id": 448,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 449,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 450,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 451,
+   "acierto": false,
+   "violo": "detectable_format:number_bullet_lists"
+  },
+  {
+   "id": 452,
+   "acierto": false,
+   "violo": "detectable_format:constrained_response"
+  },
+  {
+   "id": 453,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 454,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 455,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 456,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 457,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 458,
+   "acierto": false,
+   "violo": "punctuation:no_comma"
+  },
+  {
+   "id": 459,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 460,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 461,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 462,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 463,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 464,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 465,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 466,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 467,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 468,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 469,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 470,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 471,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 472,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 473,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 474,
+   "acierto": false,
+   "violo": "punctuation:punctuation_exclamation"
+  },
+  {
+   "id": 475,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 476,
+   "acierto": false,
+   "violo": "first_word:first_word_answer"
+  },
+  {
+   "id": 477,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 478,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 479,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 480,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 481,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 482,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 483,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 484,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 485,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 486,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 487,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 488,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 489,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 490,
+   "acierto": false,
+   "violo": "detectable_format:json_format"
+  },
+  {
+   "id": 491,
+   "acierto": false,
+   "violo": "length_constraints:number_words"
+  },
+  {
+   "id": 492,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 493,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 494,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 495,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 496,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 497,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 498,
+   "acierto": false,
+   "violo": "length_constraints:number_words"
+  },
+  {
+   "id": 499,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 500,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 501,
+   "acierto": false,
+   "violo": "change_case:english_capital"
+  },
+  {
+   "id": 502,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 503,
+   "acierto": false,
+   "violo": "detectable_content:postscript"
+  },
+  {
+   "id": 504,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 505,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 506,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 507,
+   "acierto": false,
+   "violo": "detectable_format:number_highlighted_sections"
+  },
+  {
+   "id": 508,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 509,
+   "acierto": false,
+   "violo": "length_constraints:number_sentences"
+  },
+  {
+   "id": 510,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 511,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 512,
+   "acierto": false,
+   "violo": "detectable_format:json_format"
+  },
+  {
+   "id": 513,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 514,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 515,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 516,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 517,
+   "acierto": false,
+   "violo": "keywords:frequency"
+  },
+  {
+   "id": 518,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 519,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 520,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 521,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 522,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 523,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 524,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 525,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 526,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 527,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 528,
+   "acierto": false,
+   "violo": "startend:quotation"
+  },
+  {
+   "id": 529,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 530,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 531,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 532,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 533,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 534,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 535,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 536,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 537,
+   "acierto": false,
+   "violo": "change_case:capital_word_frequency"
+  },
+  {
+   "id": 538,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 539,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 540,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 541,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 542,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 543,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 544,
+   "acierto": false,
+   "violo": "last_word:last_word_answer"
+  },
+  {
+   "id": 545,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 546,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 547,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 548,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 549,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 550,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 551,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 552,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 553,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 554,
+   "acierto": false,
+   "violo": "length_constraints:number_words"
+  },
+  {
+   "id": 555,
+   "acierto": false,
+   "violo": "change_case:english_capital"
+  },
+  {
+   "id": 556,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 557,
+   "acierto": false,
+   "violo": "last_word:last_word_answer"
+  },
+  {
+   "id": 558,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 559,
+   "acierto": false,
+   "violo": "keywords:frequency"
+  },
+  {
+   "id": 560,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 561,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 562,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 563,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 564,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 565,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 566,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 567,
+   "acierto": false,
+   "violo": "length_constraints:number_words"
+  },
+  {
+   "id": 568,
+   "acierto": false,
+   "violo": "length_constraints:number_sentences"
+  },
+  {
+   "id": 569,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 570,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 571,
+   "acierto": false,
+   "violo": "detectable_format:constrained_response"
+  },
+  {
+   "id": 572,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 573,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 574,
+   "acierto": false,
+   "violo": "keywords:frequency"
+  },
+  {
+   "id": 575,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 576,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 577,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 578,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 579,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 580,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 581,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 582,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 583,
+   "acierto": false,
+   "violo": "keywords:word_count_different_numbers"
+  },
+  {
+   "id": 584,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 585,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 586,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 587,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 588,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 589,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 590,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 591,
+   "acierto": false,
+   "violo": "length_constraints:number_sentences"
+  },
+  {
+   "id": 592,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 593,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 594,
+   "acierto": false,
+   "violo": "keywords:word_count_different_numbers"
+  },
+  {
+   "id": 595,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 596,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 597,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 598,
+   "acierto": false,
+   "violo": "change_case:capital_word_frequency"
+  },
+  {
+   "id": 599,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 600,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 601,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 602,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 603,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 604,
+   "acierto": false,
+   "violo": "detectable_format:number_highlighted_sections"
+  },
+  {
+   "id": 605,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 606,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 607,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 608,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 609,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 610,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 611,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 612,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 613,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 614,
+   "acierto": false,
+   "violo": "keywords:forbidden_words"
+  },
+  {
+   "id": 615,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 616,
+   "acierto": false,
+   "violo": "change_case:capital_word_frequency"
+  },
+  {
+   "id": 617,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 618,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 619,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 620,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 621,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 622,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 623,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 624,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 625,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 626,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 627,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 628,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 629,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 630,
+   "acierto": false,
+   "violo": "copy:copy"
+  },
+  {
+   "id": 631,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 632,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 633,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 634,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 635,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 636,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 637,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 638,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 639,
+   "acierto": false,
+   "violo": "detectable_format:number_bullet_lists"
+  },
+  {
+   "id": 640,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 641,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 642,
+   "acierto": false,
+   "violo": "letters:letter_counting2"
+  },
+  {
+   "id": 643,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 644,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 645,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 646,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 647,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 648,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 649,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 650,
+   "acierto": false,
+   "violo": "detectable_content:postscript"
+  },
+  {
+   "id": 651,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 652,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 653,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 654,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 655,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 656,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 657,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 658,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 659,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 660,
+   "acierto": false,
+   "violo": "keywords:exclude_word_harder"
+  },
+  {
+   "id": 661,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 662,
+   "acierto": false,
+   "violo": "length_constraints:number_paragraphs"
+  },
+  {
+   "id": 663,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 664,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs"
+  },
+  {
+   "id": 665,
+   "acierto": false,
+   "violo": "detectable_content:postscript"
+  },
+  {
+   "id": 666,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 667,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 668,
+   "acierto": false,
+   "violo": "language:response_language"
+  },
+  {
+   "id": 669,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 670,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 671,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 672,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 673,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 674,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 675,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 676,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 677,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 678,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs"
+  },
+  {
+   "id": 679,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 680,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 681,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 682,
+   "acierto": false,
+   "violo": "keywords:existence"
+  },
+  {
+   "id": 683,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 684,
+   "acierto": false,
+   "violo": "last_word:last_word_answer"
+  },
+  {
+   "id": 685,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 686,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 687,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 688,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 689,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 690,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 691,
+   "acierto": false,
+   "violo": "keywords:word_count_different_numbers"
+  },
+  {
+   "id": 692,
+   "acierto": false,
+   "violo": "change_case:english_lowercase"
+  },
+  {
+   "id": 693,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 694,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 695,
+   "acierto": false,
+   "violo": "keywords:letter_frequency"
+  },
+  {
+   "id": 696,
+   "acierto": false,
+   "violo": "detectable_format:number_bullet_lists"
+  },
+  {
+   "id": 697,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 698,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 699,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 700,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 701,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 702,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 703,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 704,
+   "acierto": false,
+   "violo": "change_case:capital_word_frequency"
+  },
+  {
+   "id": 705,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 706,
+   "acierto": false,
+   "violo": "startend:quotation"
+  },
+  {
+   "id": 707,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 708,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 709,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 710,
+   "acierto": false,
+   "violo": "combination:repeat_prompt"
+  },
+  {
+   "id": 711,
+   "acierto": false,
+   "violo": "keywords:no_adjacent_consecutive"
+  },
+  {
+   "id": 712,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 713,
+   "acierto": false,
+   "violo": "change_case:english_capital"
+  },
+  {
+   "id": 714,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 715,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 716,
+   "acierto": false,
+   "violo": "startend:end_checker"
+  },
+  {
+   "id": 717,
+   "acierto": false,
+   "violo": "detectable_format:square_brackets"
+  },
+  {
+   "id": 718,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 719,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 720,
+   "acierto": false,
+   "violo": "detectable_format:number_bullet_lists"
+  },
+  {
+   "id": 721,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 722,
+   "acierto": false,
+   "violo": "keywords:keyword_specific_position"
+  },
+  {
+   "id": 723,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 724,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 725,
+   "acierto": false,
+   "violo": "detectable_format:sentence_hyphens"
+  },
+  {
+   "id": 726,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 727,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 728,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 729,
+   "acierto": false,
+   "violo": "detectable_format:multiple_sections"
+  },
+  {
+   "id": 730,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 731,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 732,
+   "acierto": false,
+   "violo": "first_word:first_word_sent"
+  },
+  {
+   "id": 733,
+   "acierto": false,
+   "violo": "letters:letter_counting"
+  },
+  {
+   "id": 734,
+   "acierto": false,
+   "violo": "detectable_format:constrained_response"
+  },
+  {
+   "id": 735,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 736,
+   "acierto": false,
+   "violo": "copy:repeat_phrase"
+  },
+  {
+   "id": 737,
+   "acierto": false,
+   "violo": "copy:copying_simple"
+  },
+  {
+   "id": 738,
+   "acierto": false,
+   "violo": "length_constraints:nth_paragraph_first_word"
+  },
+  {
+   "id": 739,
+   "acierto": false,
+   "violo": "keywords:forbidden_words"
+  },
+  {
+   "id": 740,
+   "acierto": false,
+   "violo": "copy:copying_multiple"
+  },
+  {
+   "id": 741,
+   "acierto": false,
+   "violo": "keywords:word_once"
+  },
+  {
+   "id": 742,
+   "acierto": false,
+   "violo": "last_word:last_word_answer"
+  },
+  {
+   "id": 743,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  },
+  {
+   "id": 744,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 745,
+   "acierto": false,
+   "violo": "keywords:start_end"
+  },
+  {
+   "id": 746,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 747,
+   "acierto": false,
+   "violo": "last_word:last_word_sent"
+  },
+  {
+   "id": 748,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 749,
+   "acierto": false,
+   "violo": "detectable_format:bigram_wrapping"
+  },
+  {
+   "id": 750,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs"
+  },
+  {
+   "id": 751,
+   "acierto": false,
+   "violo": "punctuation:punctuation_dot"
+  },
+  {
+   "id": 752,
+   "acierto": true,
+   "violo": null
+  },
+  {
+   "id": 753,
+   "acierto": false,
+   "violo": "paragraphs:paragraphs2"
+  },
+  {
+   "id": 754,
+   "acierto": false,
+   "violo": "new:copy_span_idx"
+  }
+ ]
+}

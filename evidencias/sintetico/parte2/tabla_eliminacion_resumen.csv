@@ -1,0 +1,5 @@
+tam_c,n0,rondas,floor_log2,total_consultas,cota,exhaustivo,factible,tope_usado
+144,1,7,7,976,1008,21600,True,False
+144,2,7,7,1952,2016,21600,True,False
+432,1,8,8,3344,3456,64800,True,False
+432,2,8,8,6370,6912,64800,False,True

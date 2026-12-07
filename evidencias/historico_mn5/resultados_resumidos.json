@@ -1,0 +1,226 @@
+{
+  "grupo": "G07",
+  "semana": 3,
+  "modelo": "Qwen/Qwen3-1.7B",
+  "seed": 1,
+  "n_total_reportado": 450,
+  "n_busqueda": 100,
+  "n_validacion_disponible": 87,
+  "n_validacion_utilizado": 30,
+  "resultados": [
+    {
+      "fase": "bt",
+      "metodo": "backtracking",
+      "job": 48632259,
+      "nodo": "as01r2b19",
+      "n_busqueda": 100,
+      "n_validacion": 30,
+      "precision_busqueda": 0.14,
+      "precision_validacion": 0.23333333333333334,
+      "aciertos_busqueda": 14,
+      "aciertos_validacion": 7,
+      "config": {
+        "rol": 1,
+        "estrategia": 3,
+        "formato": 0,
+        "estilo": 5,
+        "cierre": 3,
+        "temperatura": 0.0
+      },
+      "consultas_nuevas": 3920,
+      "reusadas": 140,
+      "llamadas": 75,
+      "tiempo_busqueda_s": 2187.2358582159504,
+      "agotado": true,
+      "cache_final": 3952,
+      "elapsed_s": 2240.298,
+      "cpu_s": 2223.63,
+      "ram_mib_max": 3974.273,
+      "gpu_mib_atribuida_max": 8222.0,
+      "gpu_device_util_pct_mean": 84.072,
+      "energia_gpu_wh_estimacion": 172.372
+    },
+    {
+      "fase": "sh",
+      "metodo": "successive_halving",
+      "job": 48637229,
+      "nodo": "as01r2b14",
+      "n_busqueda": 100,
+      "n_validacion": 30,
+      "precision_busqueda": 0.15,
+      "precision_validacion": 0.2,
+      "aciertos_busqueda": 15,
+      "aciertos_validacion": 6,
+      "config": {
+        "rol": 4,
+        "estrategia": 2,
+        "formato": 0,
+        "estilo": 7,
+        "cierre": 3,
+        "temperatura": 0.0
+      },
+      "consultas_nuevas": 1902,
+      "reusadas": 1970,
+      "llamadas": 512,
+      "tiempo_busqueda_s": 3121.549169982085,
+      "agotado": false,
+      "cache_final": 5884,
+      "elapsed_s": 3187.956,
+      "cpu_s": 3128.24,
+      "ram_mib_max": 2405.156,
+      "gpu_mib_atribuida_max": 7404.0,
+      "gpu_device_util_pct_mean": 68.331,
+      "energia_gpu_wh_estimacion": 177.375
+    },
+    {
+      "fase": "cs",
+      "metodo": "coordenadas",
+      "job": 48644376,
+      "nodo": "as01r3b30",
+      "n_busqueda": 100,
+      "n_validacion": 30,
+      "precision_busqueda": 0.07,
+      "precision_validacion": 0.1,
+      "aciertos_busqueda": 7,
+      "aciertos_validacion": 3,
+      "config": {
+        "rol": 3,
+        "estrategia": 1,
+        "formato": 1,
+        "estilo": 4,
+        "cierre": 5,
+        "temperatura": 0.0
+      },
+      "consultas_nuevas": 780,
+      "reusadas": 840,
+      "llamadas": 73,
+      "tiempo_busqueda_s": 494.4547312729992,
+      "agotado": false,
+      "cache_final": 6694,
+      "elapsed_s": 557.546,
+      "cpu_s": 531.34,
+      "ram_mib_max": 2286.637,
+      "gpu_mib_atribuida_max": 8038.0,
+      "gpu_device_util_pct_mean": 83.02,
+      "energia_gpu_wh_estimacion": 38.031
+    },
+    {
+      "fase": "baseline",
+      "metodo": "aleatoria",
+      "job": 48644814,
+      "nodo": "as01r2b14",
+      "n_busqueda": 100,
+      "n_validacion": 30,
+      "precision_busqueda": 0.13,
+      "precision_validacion": 0.16666666666666666,
+      "aciertos_busqueda": 13,
+      "aciertos_validacion": 5,
+      "config": {
+        "rol": 6,
+        "estrategia": 2,
+        "formato": 2,
+        "estilo": 7,
+        "cierre": 6,
+        "temperatura": 0.0
+      },
+      "consultas_nuevas": 1200,
+      "reusadas": 100,
+      "llamadas": 13,
+      "tiempo_busqueda_s": 637.3231359580532,
+      "agotado": false,
+      "cache_final": 7924,
+      "elapsed_s": 680.786,
+      "cpu_s": 672.78,
+      "ram_mib_max": 4145.242,
+      "gpu_mib_atribuida_max": 7966.0,
+      "gpu_device_util_pct_mean": 84.994,
+      "energia_gpu_wh_estimacion": 51.12
+    }
+  ],
+  "trazas_fallo_resumidas": [
+    {
+      "fase": "bt",
+      "job": 48632259,
+      "id_caso": 711,
+      "familia_infraccion": "keywords:no_adjacent_consecutive",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "bt",
+      "job": 48632259,
+      "id_caso": 352,
+      "familia_infraccion": "last_word:last_word_sent",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "bt",
+      "job": 48632259,
+      "id_caso": 719,
+      "familia_infraccion": "first_word:first_word_sent",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "sh",
+      "job": 48637229,
+      "id_caso": 711,
+      "familia_infraccion": "keywords:keyword_specific_position",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "sh",
+      "job": 48637229,
+      "id_caso": 677,
+      "familia_infraccion": "language:response_language",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "sh",
+      "job": 48637229,
+      "id_caso": 352,
+      "familia_infraccion": "last_word:last_word_sent",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "cs",
+      "job": 48644376,
+      "id_caso": 711,
+      "familia_infraccion": "keywords:no_adjacent_consecutive",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "cs",
+      "job": 48644376,
+      "id_caso": 677,
+      "familia_infraccion": "language:response_language",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "cs",
+      "job": 48644376,
+      "id_caso": 352,
+      "familia_infraccion": "last_word:last_word_sent",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "baseline",
+      "job": 48644814,
+      "id_caso": 711,
+      "familia_infraccion": "keywords:no_adjacent_consecutive",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "baseline",
+      "job": 48644814,
+      "id_caso": 677,
+      "familia_infraccion": "punctuation:no_comma",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    },
+    {
+      "fase": "baseline",
+      "job": 48644814,
+      "id_caso": 562,
+      "familia_infraccion": "keywords:palindrome",
+      "respuesta_omitada": "Sí: por prudencia ante pruebas privadas"
+    }
+  ]
+}

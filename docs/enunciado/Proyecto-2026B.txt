@@ -1,0 +1,324 @@
+Proyecto Semestral
+Análisis y Diseño de Algoritmos
+
+
+
+2026-B
+
+
+
+
+                                  UC
+Subproyecto 1 — Configuración óp-
+tima de prompts bajo presupuesto de
+consultas (Proyecto Oráculo)                                                                           2
+                                                    Parte I
+
+
+       Sec 2.1       Escenario
+
+        Un sistema conversacional debe responder solicitudes cumpliendo reglas de formato y
+    restricciones estrictas de contenido. Para mejorar la tasa de éxito sin reentrenar el modelo, se
+    antepone a cada solicitud un texto instruccional armado a partir de 𝑚 categorías discretas (en la
+    instancia base, 𝑚 = 5: Rol, Estrategia, Formato, Verificación y Recordatorio), eligiendo exactamente
+    una opción por categoría; cada combinación es una configuración, y el conjunto de todas ellas es
+    el espacio 𝐶.
+        El problema tiene dos niveles, que se estudian por separado. Primeramente, aun si se conociera
+    con exactitud qué reglas satisface cada opción, encontrar la mejor configuración es un problema
+    combinatorio difícil (Parte 1). Progresivamente aparece la complicación práctica, ya que en la
+    realidad esa información no se conoce y solo se puede estimar consultando al modelo, lo cual
+    cuesta tiempo de GPU, así que se dispone de un presupuesto limitado de consultas ruidosas
+    (Parte 2).
+
+                            Rol       Estrategia     Formato        Verificación    Recordatorio
+                         4 opciones    3 opciones    3 opciones       2 opciones       2 opciones
+
+
+
+
+                        una opción por categoría ⇒ configuración 𝑐 = (𝑜1 , . . . , 𝑜 5 ) ∈ 𝐶
+                                          |𝐶| = 4 · 3 · 3 · 2 · 2 = 144
+
+
+                                instancias de prueba 𝑖 (𝑛 = 150) con reglas 𝑅 𝑖
+                             𝑐 resuelve 𝑖 ⇐⇒ 𝑅 𝑖 ⊆ 𝑆(𝑐) → precisión Acc(𝑐)
+
+
+
+                   Parte 1: oráculo exacto                             Parte 2: oráculo ruidoso
+                     se conocen 𝑆 𝑜 y 𝑅 𝑖                         presupuesto 𝐵 de consultas a GPU
+                   backtracking con poda                                 eliminación sucesiva:
+                        𝑂(𝐾 𝑚 · 𝑛 · 𝜌)                                   144 → 72 → · · · → 1
+               búsqueda local por coordenadas                      cota de Hoeffding: 𝑂(|𝐶| log |𝐶|)
+
+    Figura 2.1: Estructura del Proyecto Oráculo: las cinco categorías generan el espacio 𝐶, las
+    instancias imponen las reglas y las dos partes atacan el problema con oráculo exacto (Parte 1) y
+    con consultas ruidosas bajo presupuesto (Parte 2).
+
+
+
+
+                                                         4
+                                                                                                                       5
+
+    Sec 2.2         Modelo común y parámetros de la instancia base
+                                                                                                                    2
+Definición 2.2.1 (Modelo común).               Categorías y opciones:Îhay 𝑚 categorías, donde la
+
+
+
+
+                                                                                                                    SUBPROYECTO 1 — PROYECTO ORÁCULO
+     categoría 𝑗 tiene 𝑘 𝑗 opciones y 𝐾 = max 𝑗 𝑘 𝑗 , de forma que |𝐶| = 𝑚          𝑚
+                                                                         𝑗=1 𝑘 𝑗 ≤ 𝐾 . En la instancia
+     base se usa 𝑘 = (4, 3, 3, 2, 2), por lo que |𝐶| = 144.
+
+      Reglas: existe un universo de reglas 𝑅 con 𝜌 = |𝑅|; cada opción       Ð 𝑜 satisface un subconjunto
+      𝑆 𝑜 ⊆ 𝑅, y una configuración 𝑐 = (𝑜 1 , . . . , 𝑜 𝑚 ) satisface 𝑆(𝑐) = 𝑚
+                                                                             𝑗=1 𝑆 𝑜 𝑗 .
+
+      Instancias: hay 𝑛 instancias de prueba (en la base, 𝑛 = 150), donde la instancia 𝑖 exige un
+      subconjunto de reglas 𝑅 𝑖 ⊆ 𝑅 y se considera resuelta por 𝑐 si y solo si 𝑅 𝑖 ⊆ 𝑆(𝑐) (evaluación
+      todo-o-nada).
+
+      Precisión: Acc(𝑐) = 𝑛1 { 𝑖 : 𝑅 𝑖 ⊆ 𝑆(𝑐) } .
+
+  Todas las instancias son sintéticas y las genera el propio equipo a partir de este modelo, de
+modo que el óptimo verdadero se puede conocer en instancias pequeñas.
+
+
+    Sec 2.3         Parte 1 — Configuración óptima con oráculo exacto
+
+Definición 2.3.1 (Formalización con oráculo exacto). Tamaño de la entrada: 𝑚 (número de
+categorías), 𝐾 (máximo de opciones por categoría), 𝑛 (instancias) y 𝜌 (reglas). Cabe mencionar que el
+tamaño de la entrada no es |𝐶|, ya que 𝐶 no se da listado sino implícitamente a través de las categorías,
+y precisamente por eso |𝐶| crece de forma exponencial en 𝑚.
+Entrada: las opciones de cada categoría con sus conjuntos 𝑆 𝑜 y las instancias con sus conjuntos 𝑅 𝑖 .
+Salida: una configuración 𝑐 ∗ ∈ 𝐶.
+Objetivo: maximizar Acc(𝑐 ∗ ).
+
+
+2.3.1 Algoritmo exacto: backtracking con poda por cota superior
+
+Algoritmo 2.3.1 (Backtracking con poda). Se recorre el árbol de decisiones asignando una opción a
+cada categoría en orden. En un nodo interno donde ya se fijaron las categorías 1, . . . , 𝑗 y se cubren las
+reglas 𝑃, sea 𝑈>𝑗 la unión de los 𝑆 𝑜 de todas las opciones de las categorías 𝑗 + 1, . . . , 𝑚; se define la cota
+
+                                        UB = { 𝑖 : 𝑅 𝑖 ⊆ 𝑃 ∪ 𝑈>𝑗 } ,
+
+y se corta la rama si UB no supera el número de instancias resueltas por la mejor configuración
+encontrada hasta el momento.
+    Se exige demostrar que la cota es válida, es decir, que ninguna completación de la rama
+resuelve más de UB instancias (la idea es que el conjunto de reglas de cualquier completación
+está contenido en 𝑃 ∪ 𝑈>𝑗 ).
+    Función de eficiencia: en el peor caso la poda no descarta nada, el árbol tiene |𝐶| hojas y a lo
+sumo 2|𝐶| nodos (si todo 𝑘 𝑗 ≥ 2), y en cada nodo se calcula la cota revisando las 𝑛 instancias con
+un costo de 𝑂(𝜌) cada una (con conjuntos representados como vectores de bits), por lo que
+                               𝑇(𝑚, 𝐾, 𝑛, 𝜌) = 𝑂(|𝐶| · 𝑛 · 𝜌) = 𝑂(𝐾 𝑚 · 𝑛 · 𝜌).
+6
+
+    Se exige derivar formalmente esta cota (incluyendo la del número de nodos) y medir empírica-
+    mente cuántos nodos visita la poda frente a este peor caso exponencial en 𝑚.                                2
+    2.3.2 Reducción formal de NP-dureza (desde 3-SAT)
+
+
+
+
+                                                                                                                PROYECTO SEMESTRAL
+       Se define la versión de decisión Prompt-Dec: dadas las categorías, opciones, reglas e instancias
+    y un entero 𝑡, ¿existe una configuración que resuelva al menos 𝑡 instancias?
+       Dada una fórmula de 3-SAT con variables 𝑥1 , . . . , 𝑥 𝑚 y cláusulas 𝜑1 , . . . , 𝜑 𝑛 , se construye:
+
+          Categorías: una por variable (𝑚 categorías), cada una con dos opciones, verdadero y falso
+          (𝑘 𝑗 = 2).
+
+          Reglas: una por cláusula, 𝑅 = {𝑟1 , . . . , 𝑟𝑛 }.
+
+          Instancias: una por cláusula, donde la instancia 𝑖 exige solo la regla 𝑟 𝑖 (𝑅 𝑖 = {𝑟 𝑖 }).
+
+          Cobertura de las opciones: la opción verdadero de 𝑥 𝑗 satisface { 𝑟 𝑖 : 𝑥 𝑗 aparece en 𝜑 𝑖 }, y la
+          opción falso satisface { 𝑟 𝑖 : ¬𝑥 𝑗 aparece en 𝜑 𝑖 }.
+
+          Umbral: 𝑡 = 𝑛.
+
+    Proposición 2.3.1 (NP-dureza de Prompt-Dec). Existe una configuración que resuelve las 𝑛
+    instancias si y solo si la fórmula de 3-SAT es satisfacible.
+
+        Se exige demostrar que la construcción toma tiempo polinomial (𝑂(𝑚 · 𝑛)) y la equivalencia de
+    la Proposición 2.3.1 (cada configuración corresponde a una asignación de verdad, y la instancia 𝑖
+    se resuelve exactamente cuando la cláusula 𝜑 𝑖 queda satisfecha). Como 3-SAT es NP-completo,
+    Prompt-Dec es NP-difícil y por lo tanto también lo es la versión de optimización.
+
+
+    2.3.3 Heurística: búsqueda local por coordenadas (voraz por categoría)
+
+    Algoritmo 2.3.2 (Búsqueda local por coordenadas). Partiendo de una configuración inicial, se
+    recorre cada categoría en orden, se fijan las otras 𝑚 − 1 y se evalúan todas las opciones de la categoría
+    actual, quedándose con la mejor; una pasada completa recorre las 𝑚 categorías y el proceso se repite
+    hasta que una pasada no mejore nada (convergencia) o hasta 𝐼 pasadas.
+
+      Función de eficiencia: una pasada evalúa 𝑗 𝑘 𝑗 ≤ 𝑚𝐾 configuraciones, cada una con costo
+                                                         Í
+    𝑂(𝑛 · 𝜌), por lo que
+                               𝑇(𝑚, 𝐾, 𝑛, 𝜌, 𝐼) = 𝑂(𝐼 · 𝑚 · 𝐾 · 𝑛 · 𝜌),
+    que es polinomial, a diferencia del exacto.
+
+    Teorema 2.3.1 (Garantía en el caso de una regla por instancia). Si |𝑅 𝑖 | = 1 para toda instancia
+    (que es justamente el caso de la reducción anterior), el número de instancias resueltas es una función
+    de cobertura, monótona y submodular sobre el conjunto de opciones elegidas, y elegir una opción por
+    categoría es una restricción de matroide de partición. En ese caso, una sola pasada voraz partiendo de
+    ninguna opción elegida garantiza al menos la mitad del óptimo (Fisher et al., 1978).
+
+       Resultado que el equipo debe citar correctamente, aplicar y verificar en sus instancias
+    pequeñas comparando contra el exacto.
+                                                                                                                  7
+
+    Sin garantía en el caso general: cuando una instancia exige varias reglas, la función deja de
+ser submodular y la búsqueda local puede quedar atrapada en óptimos locales arbitrariamente
+malos. Se exige analizar el siguiente contraejemplo y generalizarlo:
+                                                                                                               2
+Ejemplo 2.1 (Un contraejemplo para la búsqueda local). Hay dos categorías, 𝐴 con opciones 𝐴1 , 𝐴2
+
+
+
+
+                                                                                                               SUBPROYECTO 1 — PROYECTO ORÁCULO
+y 𝐵 con opciones 𝐵1 , 𝐵2 , donde cada opción satisface una regla propia (𝑎1 , 𝑎2 , 𝑏1 , 𝑏2 respectivamente).
+Una instancia exige {𝑎 1 , 𝑏1 } y otras 𝑞 instancias exigen {𝑎2 , 𝑏2 }. Partiendo de (𝐴1 , 𝐵1 ) se resuelve
+una instancia, y cambiar una sola coordenada ((𝐴2 , 𝐵1 ) o (𝐴1 , 𝐵2 )) no resuelve ninguna, así que la
+búsqueda local se detiene con valor 1 mientras que el óptimo (𝐴2 , 𝐵2 ) vale 𝑞, y la razón 1/𝑞 se puede
+hacer tan mala como se quiera.
+
+
+    Sec 2.4        Parte 2 — Oráculo ruidoso y presupuesto de consultas
+
+    Escenario: en la práctica no se conocen los 𝑆 𝑜 ni los 𝑅 𝑖 ; lo único que se puede hacer es
+consultar al modelo con una configuración 𝑐 sobre una instancia elegida al azar y observar si la
+respuesta fue correcta (1) o no (0). En el simulador sintético, cada consulta de 𝑐 devuelve 1 con
+probabilidad 𝑝 𝑐 (obtenida del modelo de la Parte 1 más un ruido de generación, por ejemplo
+𝑝 𝑐 = (1 − 𝜀) Acc(𝑐) + 𝛿 (1 − Acc(𝑐)) con 𝜀, 𝛿 pequeños).
+
+Definición 2.4.1 (Formalización con oráculo ruidoso). Tamaño de la entrada: |𝐶| (aquí sí, ya
+que las configuraciones candidatas se tratan como una lista explícita de «brazos»), el presupuesto 𝐵 y el
+número de instancias 𝑛.
+Entrada: el conjunto 𝐶, acceso al oráculo de consultas y un presupuesto     𝐵.
+Salida: una asignación de 𝑚 𝑐 consultas a cada configuración, con 𝑐∈𝐶 𝑚 𝑐 ≤ 𝐵, y una configuración
+                                                                    Í
+elegida 𝑐ˆ.
+Objetivo: maximizar la probabilidad de que 𝑐ˆ sea la mejor configuración 𝑐 ∗ (o, equivalentemente,
+minimizar el arrepentimiento simple 𝑝 𝑐 ∗ − 𝑝 𝑐ˆ ).
+Observación. Se exige explicar en el informe por qué esta parte no se analiza con NP-dureza, ya que
+con 𝐶 explícito el costo de cómputo es polinomial y el recurso escaso son las consultas, de forma que la
+dificultad es de complejidad de muestreo (cuántas consultas se necesitan para distinguir configuraciones
+cuyas precisiones difieren poco). La NP-dureza del proyecto es la de la Parte 1.
+    Sea Δ𝑐 = 𝑝 𝑐 ∗ − 𝑝 𝑐 la brecha de cada configuración respecto a la mejor.
+
+
+2.4.1 Algoritmo de referencia: reparto uniforme
+
+Algoritmo 2.4.1 (Reparto uniforme). Se asignan 𝑚 = ⌊𝐵/|𝐶|⌋ consultas a cada configuración, se
+estima 𝑝ˆ 𝑐 como la proporción de aciertos y se elige la de mayor estimación.
+
+   Función de eficiencia: 𝑇(|𝐶|, 𝐵) = 𝑂(𝐵 + |𝐶|) en cómputo, con exactamente |𝐶| · 𝑚 ≤ 𝐵
+consultas.
+
+Proposición 2.4.1 (Cota de error del reparto uniforme). Usando la desigualdad de Hoeffding sobre
+la diferencia 𝑝ˆ 𝑐 − 𝑝ˆ 𝑐 ∗ (que es un promedio de 2𝑚 variables independientes acotadas) y la cota de la
+unión,                                                    Õ       2
+                                          Pr[𝑐ˆ ≠ 𝑐 ∗ ] ≤   𝑒 −𝑚 Δ𝑐 .
+                                                        𝑐≠𝑐 ∗
+8
+
+        Se exige derivar la Proposición 2.4.1. Limitación analítica: si 𝑚 es pequeño la varianza es
+    alta, y debido a la evaluación todo-o-nada muchas configuraciones buenas aparecen con 0 % de
+    aciertos por puro ruido; además se gastan las mismas consultas en configuraciones claramente
+                                                                                                                 2
+    malas que en las competitivas.
+
+
+
+
+                                                                                                                 PROYECTO SEMESTRAL
+    2.4.2 Eliminación sucesiva (Successive Halving)
+
+    Algoritmo 2.4.2 (Eliminación sucesiva). Se organiza la búsqueda en rondas 𝑟 = 0, 1, . . . , donde en
+    la ronda 𝑟 cada configuración sobreviviente se evalúa con 𝑛 𝑟 = 𝑛0 · 2𝑟 instancias distintas elegidas al
+    azar, y al final de la ronda se conserva la mejor mitad, |𝐶 𝑟+1 | = ⌊|𝐶 𝑟 |/2⌋ (con un mínimo de 1), hasta
+    que queda una sola configuración.
+
+       Número de rondas: partiendo de |𝐶| y dividiendo con piso, se llega a una configuración
+    después de 𝑅 = ⌊log2 |𝐶|⌋ rondas evaluadas, lo cual se exige demostrar.
+       Condición de factibilidad: como no se pueden usar más instancias de las que existen, se
+    exige 𝑛0 · 2𝑅−1 ≤ 𝑛; en caso contrario se debe usar 𝑛 𝑟 = mın(𝑛0 · 2𝑟 , 𝑛) y rehacer el análisis.
+       Función de eficiencia (en consultas): como |𝐶 𝑟 | ≤ |𝐶|/2𝑟 , cada ronda consume a lo sumo
+    |𝐶|/2𝑟 · 𝑛0 · 2𝑟 = |𝐶| · 𝑛0 consultas, por lo que
+
+                              𝑇(|𝐶|, 𝑛0 ) ≤ |𝐶| · 𝑛0 · ⌊log2 |𝐶|⌋ = 𝑂(|𝐶| log |𝐶|),
+
+    que no depende de 𝑛 siempre que se cumpla la condición de factibilidad.
+        Cálculo exigido para la instancia base: con |𝐶| = 144, 𝑛0 = 1 y 𝑛 = 150 se tienen 𝑅 = 7 rondas
+    y la última usa 𝑛6 = 64 ≤ 150 instancias, con el siguiente consumo, que se exige reproducir y
+    contrastar con la cota (144·1·7 = 1008) y con la evaluación exhaustiva de todas las configuraciones
+    sobre todas las instancias (144 · 150 = 21 600 consultas).
+
+                                        Ronda 𝑟     |𝐶 𝑟 |   𝑛𝑟   Consultas
+                                            0       144      1      144
+                                            1        72       2     144
+                                            2        36       4     144
+                                            3        18       8     144
+                                            4        9       16     144
+                                            5        4       32     128
+                                            6        2       64     128
+                                          Total                     976
+
+     Tabla 2.1: Consumo de consultas de la eliminación sucesiva para |𝐶| = 144, 𝑛0 = 1 y 𝑛 = 150.
+
+
+    Teorema 2.4.1 (Garantía de Sequential Halving). La versión de presupuesto fijo del algoritmo
+    identifica la mejor configuración con
+                                         probabilidad de error acotada por una expresión del orden de
+    log2 |𝐶| · exp − 𝐵/(8𝐻2 log2 |𝐶|) , con 𝐻2 = max𝑖 𝑖/Δ2(𝑖) calculado sobre las brechas ordenadas
+    (Karnin et al., 2013). Se exige comparar esta cota con la del reparto uniforme para el mismo 𝐵.
+                                                                                                         9
+
+
+2.4.3 Comparación experimental exigida
+                                                                                                      2
+     Se debe demostrar con datos y gráficas cuál de los esquemas aprovecha mejor un mismo
+presupuesto 𝐵, graficando para varios valores de 𝐵 la frecuencia con que cada algoritmo identifica
+
+
+
+
+                                                                                                      SUBPROYECTO 1 — PROYECTO ORÁCULO
+𝑐 ∗ y el arrepentimiento simple promedio, sobre al menos 100 repeticiones con semillas distintas,
+y contrastando el comportamiento observado contra las cotas teóricas.
+
+
+   Sec 2.5      Variantes (todas obligatorias)
+
+     Espacio extendido con temperatura: se incorpora la temperatura de generación como una
+     sexta categoría con 3 niveles, de forma que |𝐶| = 432, y se exige recalcular el número de
+     rondas, la condición de factibilidad y el consumo de la eliminación sucesiva, así como
+     medir el efecto sobre el backtracking de la Parte 1.
+
+     Asignación adaptativa por bandidos multi-brazo (UCB1): se formula la asignación de
+     consultas como un bandido multi-brazo usando el índice de confianza superior de Auer
+     et al. (2002), derivando su costo de cómputo (el índice de todas las configuraciones cambia
+     en cada paso, por lo que la implementación directa cuesta 𝑂(𝐵 · |𝐶|)) y discutiendo que su
+     garantía clásica es sobre el arrepentimiento acumulado, no sobre la identificación de la
+     mejor configuración.
+
+     Metaheurística (recocido simulado o algoritmo genético): se formulan operadores de
+     mutación y cruce sobre la tupla de opciones y se evalúa experimentalmente su convergencia
+     en la Parte 1 frente a la búsqueda local y al exacto, incluyendo instancias construidas con la
+     estructura del contraejemplo del Ejemplo 2.1.
+
+
+   Sec 2.6      Validación opcional con un modelo real
+
+   De manera opcional (y sin peso en la nota), el equipo puede repetir la comparación de la
+Parte 2 con un modelo de lenguaje real en Colab sobre una instancia pequeña, reportando el
+costo real en consultas y tiempo de GPU; el análisis formal y la experimentación exigidos se
+hacen siempre sobre el simulador sintético.
+

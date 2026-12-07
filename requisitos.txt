@@ -1,0 +1,8 @@
+# Todo lo que no necesita GPU: pruebas, experimentos sintéticos y figuras.
+#   python -m venv .venv && .venv/bin/pip install -r requisitos.txt
+numpy>=1.26
+matplotlib>=3.8
+pytest>=8.0
+
+# Las librerías del modelo real (transformers, bitsandbytes, verificadores)
+# solo hacen falta en Colab y las instala codigo/preparar_colab.sh.

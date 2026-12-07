@@ -1,0 +1,540 @@
+\section{Parte 1: configuración óptima con oráculo exacto}
+\label{sec:parte1}
+
+\begin{enunafrase}
+Aunque sepamos exactamente qué cubre cada opción, encontrar la mejor
+combinación es NP-difícil; el algoritmo exacto cuesta $O(K^m\,n\,\rho)$ y
+las heurísticas polinomiales solo tienen garantía en un caso particular.
+\end{enunafrase}
+
+\subsection{Formalización}
+
+\begin{definicion}[Problema con oráculo exacto]\label{def:parte1}
+\textbf{Tamaño de la entrada:} $m$ (categorías), $K$ (máximo de opciones por
+categoría), $n$ (instancias) y $\rho$ (reglas); ver
+definición~\ref{def:tamano}.\\
+\textbf{Entrada:} las opciones de cada categoría con sus conjuntos $S_o$ y
+las instancias con sus conjuntos $R_i$.\\
+\textbf{Salida:} una configuración $c^*\in\C$.\\
+\textbf{Objetivo:} maximizar $\Acc(c^*)$, es decir, el número de instancias
+resueltas $f(c)=|\{i: R_i\subseteq S(c)\}|$.
+\end{definicion}
+
+% ---------------------------------------------------------------------------
+\subsection{Algoritmo exacto: \emph{backtracking} con poda por cota superior}
+\label{sec:backtracking}
+
+\paragraph{Idea general.} Se decide una categoría a la vez. Esto dibuja un árbol:
+la raíz no ha decidido nada, un nodo del nivel $j$ ya fijó las categorías
+$1,\dots,j$ y una hoja (nivel $m$) es una configuración completa. En un nodo
+del nivel $j$ llamamos $P$ a las reglas que ya cubren las opciones fijadas y
+\[
+  U_{>j}\;=\;\bigcup_{l=j+1}^{m}\ \bigcup_{o\,\in\,\text{categoría } l} S_o
+\]
+a todo lo que podrían aportar, \emph{juntas}, las opciones de las categorías
+que faltan. La cota optimista del nodo es
+\[
+  \UB \;=\; \bigl|\{\,i : R_i\subseteq P\cup U_{>j}\,\}\bigr| .
+\]
+Si $\UB$ no supera lo mejor que ya encontramos, la rama se corta.
+
+\begin{algorithm}[h]
+\caption{\emph{Backtracking} con poda (Algoritmo 2.3.1 del enunciado)}
+\label{alg:backtracking}
+\begin{algorithmic}[1]
+\State Precalcular $U_{>j}$ para $j=0,\dots,m$ \Comment{de atrás hacia adelante; $U_{>m}=\emptyset$}
+\State $\textit{mejor}\gets -1$
+\Procedure{Explorar}{$P,\ j$} \Comment{$P$: reglas que cubren las $j$ opciones ya fijadas (van en una pila)}
+  \For{cada opción $o$ de la categoría $j+1$}
+    \State $\UB_o\gets|\{i: R_i\subseteq P\cup S_o\cup U_{>j+1}\}|$ \Comment{$n$ comprobaciones de $O(\rho)$}
+  \EndFor
+  \For{cada opción $o$ de la categoría $j+1$}
+    \If{$\UB_o\le\textit{mejor}$} \textbf{continuar} \Comment{poda}
+    \EndIf
+    \If{$j+1=m$} $\textit{mejor}\gets\UB_o$ y se guarda la pila con $o$ \Comment{hoja: la cota es exacta}
+    \Else\ \Call{Explorar}{$P\cup S_o,\ j+1$}
+    \EndIf
+  \EndFor
+\EndProcedure
+\State \Call{Explorar}{$\emptyset,\ 0$}
+\end{algorithmic}
+\end{algorithm}
+
+El código es \texttt{backtracking} en \archivo{codigo/exacto.py}. La opción
+\texttt{ordenar=True} visita primero los hijos de mayor cota. No cambia el
+\emph{valor} óptimo que devuelve (si hay varias configuraciones óptimas
+puede devolver otra de ellas); cambia el orden y, con él, cuánto se poda.
+
+\begin{lema}[La cota es válida]\label{lema:cota}
+Sea un nodo del nivel $j$ con reglas cubiertas $P$. Ninguna configuración
+que complete esa rama resuelve más de $\UB$ instancias.
+\end{lema}
+\begin{proof}
+Sea $c=(o_1,\dots,o_m)$ una completación cualquiera del nodo. Sus primeras
+$j$ opciones son las fijadas, así que $\bigcup_{l\le j}S_{o_l}=P$. Cada una
+de las opciones restantes $o_l$ ($l>j$) es una opción de la categoría $l$,
+luego $S_{o_l}\subseteq U_{>j}$. Por tanto
+\[
+  S(c)=P\cup\bigcup_{l>j}S_{o_l}\;\subseteq\;P\cup U_{>j}.
+\]
+Si $c$ resuelve la instancia $i$, entonces $R_i\subseteq S(c)\subseteq
+P\cup U_{>j}$, o sea que $i$ está entre las instancias que cuenta $\UB$.
+Así, $\{i: R_i\subseteq S(c)\}\subseteq\{i:R_i\subseteq P\cup U_{>j}\}$ y
+$f(c)\le\UB$.
+\end{proof}
+
+\begin{proposicion}[Correctitud]
+El algoritmo~\ref{alg:backtracking} devuelve una configuración óptima.
+\end{proposicion}
+\begin{proof}
+En una hoja $U_{>m}=\emptyset$, así que $\UB=f(c)$: la cota es el valor
+exacto. Una rama solo se descarta cuando $\UB\le\textit{mejor}$, y por el
+lema~\ref{lema:cota} todas sus completaciones valen a lo sumo $\UB$: ninguna
+mejora estrictamente lo que ya se tiene. Como $\textit{mejor}$ empieza en
+$-1$, la primera hoja siempre se registra. Entonces toda configuración o bien
+se evalúa, o bien se descarta sabiendo que no supera a la mejor conocida.
+\end{proof}
+
+\paragraph{Aplicación al ejemplo de la sección~\ref{sec:ejemplo-juguete}.} En la
+raíz, la cota de $A_1$ es 3 (con $\{r_1\}\cup\{r_1,r_3,r_4\}$ nunca se
+resolverá la instancia 3) y la de $A_2$ es 4. Si se entra primero por $A_1$,
+se evalúan sus dos hojas (valen 2) y luego las dos de $A_2$: se visitan los 7
+nodos. Si se entra primero por $A_2$ (mayor cota), se encuentra el óptimo 3,
+y al volver la cota de $A_1$ es $3\le 3$: se poda y solo se visitan 5 nodos.
+(En todo el informe, <<visitar>> un nodo es calcularle la cota. La raíz se
+cuenta como un nodo más, aunque su cota no hace falta calcularla porque
+nunca se poda. Es lo mismo que cuenta el código.)
+
+\subsubsection{Derivación de la función de eficiencia}
+\label{sec:T-backtracking}
+
+\paragraph{Paso 1: número de nodos del árbol.} El nivel $j$ tiene un nodo
+por cada forma de fijar las primeras $j$ categorías:
+$N_j=\prod_{l\le j}k_l$, con $N_0=1$ y $N_m=|\C|$. El total es
+\begin{equation}\label{eq:nodos}
+  N \;=\; \sum_{j=0}^{m} N_j \;=\; 1+k_1+k_1k_2+\dots+k_1k_2\cdots k_m .
+\end{equation}
+
+\begin{lema}[Número de nodos]\label{lema:nodos}
+Si $k_j\ge 2$ para todo $j$, entonces $N\le 2|\C|-1$.
+\end{lema}
+\begin{proof}
+Para $j\le m$, $N_j=|\C|/\prod_{l>j}k_l\le|\C|/2^{\,m-j}$, porque cada uno de
+los $m-j$ factores del denominador vale al menos 2. Sumando la serie
+geométrica,
+\[
+  N\;\le\;|\C|\sum_{d=0}^{m}\frac{1}{2^{d}}
+   \;=\;|\C|\Bigl(2-\frac{1}{2^{m}}\Bigr)
+   \;=\;2|\C|-\frac{|\C|}{2^m}\;\le\;2|\C|-1,
+\]
+donde la última desigualdad usa $|\C|\ge 2^m$.
+\end{proof}
+En la instancia base, $N=1+4+12+36+72+144=269\le 2\cdot144-1=287$.
+(Si alguna categoría tuviera una sola opción el argumento falla. Pero esa
+categoría no decide nada: su única opción se elige siempre, así que basta
+unir su cobertura al conjunto de partida $P$ y seguir con las demás.)
+
+\paragraph{Paso 2: costo por nodo.} A cada nodo se le calcula su
+cota una sola vez (líneas 4--6, en el padre): una unión de tres vectores de
+bits, $O(\rho)$, y $n$ comprobaciones de inclusión de $O(\rho)$ cada una. En
+total $c_1\,n\rho+c_2\,\rho$ operaciones por nodo, para constantes $c_1,c_2$.
+El resto del trabajo en el nodo (comparar con \textit{mejor}, apilar) es
+$O(1)$.
+
+\paragraph{Paso 3: precálculo.} Los $U_{>j}$ se obtienen con una unión
+por opción: $\sum_j k_j$ uniones de $O(\rho)$, es decir
+$c_0\,\rho\sum_jk_j$ operaciones.
+
+\paragraph{Paso 4: costo total.} En el peor caso la poda no corta nada y se
+visitan los $N$ nodos:
+\[
+  T(m,K,n,\rho)\;\le\;c_0\,\rho\sum_jk_j+(2|\C|-1)\,(c_1\,n\rho+c_2\,\rho)
+  \;=\;O(|\C|\cdot n\cdot\rho)\;=\;O(K^m\cdot n\cdot\rho),
+\]
+usando $\sum_jk_j\le\prod_jk_j=|\C|$ (válido cuando $k_j\ge2$) para absorber
+el precálculo, y $|\C|\le K^m$. Esta es la versión que no ordena los hijos.
+La variante que los ordena por cota añade $O(k_j\log k_j)$ comparaciones
+por nodo interno, $O(|\C|\log K)$ en total.
+
+\paragraph{Alcanzabilidad del peor caso.} El peor caso sí se alcanza. En la familia
+\texttt{peor\_caso\_poda} de \archivo{codigo/instancias.py} cada instancia
+exige dos reglas que solo cubren dos opciones \emph{distintas de la última
+categoría}. Como no se pueden elegir las dos a la vez, ninguna configuración
+resuelve nada ($\textit{mejor}$ se queda en 0), pero la cota de todo nodo
+interno vale $n$ porque <<todas las opciones que faltan juntas>> sí cubren
+las dos reglas. Ningún nodo interno se poda, así que a los $N$ nodos se les
+calcula la cota, cada uno con sus $n$ comprobaciones (las hojas, de cota 0,
+se descartan \emph{después} de calcularla): en esa familia se hacen
+$\Theta(|\C|\cdot n)$ comprobaciones de inclusión.
+Esta familia es la que usamos para medir el crecimiento en la
+sección~\ref{sec:exp1}.
+
+\begin{ojo}
+La cota se llama \emph{optimista} por una razón: junta opciones que no se
+pueden elegir a la vez. Si las opciones de cada categoría que falta cubren
+lo mismo, la cota es exacta. Cuando las opciones se \emph{reparten} las
+reglas (como en la familia del peor caso, o como en la reducción desde
+3-SAT) la cota puede prometer mucho y podar poco.
+\end{ojo}
+
+% ---------------------------------------------------------------------------
+\subsection{NP-dureza: reducción desde 3-SAT}
+\label{sec:reduccion}
+
+\begin{definicion}[\textsc{Prompt-Dec}]
+Dadas las categorías, las opciones con sus $S_o$, las instancias con sus
+$R_i$ y un entero $t$: ¿existe una configuración que resuelva al menos $t$
+instancias?
+\end{definicion}
+
+\paragraph{Resultado por demostrar.} Si existiera un algoritmo polinomial
+para \textsc{Prompt-Dec}, existiría uno para 3-SAT. Para eso se transforma
+\emph{cualquier} fórmula de 3-SAT en una instancia del \textbf{modelo común
+de la definición~\ref{def:modelo}} (no en un evaluador genérico: el destino
+son categorías, opciones con sus $S_o$ e instancias con sus $R_i$, nada más).
+
+\paragraph{Construcción.} Sea una fórmula con variables $x_1,\dots,x_m$ y
+cláusulas $\varphi_1,\dots,\varphi_n$, cada una con a lo sumo tres literales.
+\begin{center}
+\begin{tabular}{lp{10.2cm}}
+\toprule
+Elemento del modelo común & Cómo se construye\\
+\midrule
+Categorías & Una por variable: $m$ categorías.\\
+Opciones & Dos por categoría ($k_j=2$): $V_j$ (<<$x_j$ verdadero>>) y $F_j$ (<<$x_j$ falso>>).\\
+Reglas & Una por cláusula: $R=\{r_1,\dots,r_n\}$, $\rho=n$.\\
+Cobertura $S_o$ & $S_{V_j}=\{r_i: x_j \text{ aparece en }\varphi_i\}$ y
+                  $S_{F_j}=\{r_i: \lnot x_j \text{ aparece en }\varphi_i\}$.\\
+Instancias & Una por cláusula: la instancia $i$ exige $R_i=\{r_i\}$.\\
+Umbral & $t=n$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{ejemplo}
+Para $\varphi=(x_1\lor\lnot x_2\lor x_3)\land(\lnot x_1\lor x_2\lor x_3)
+\land(\lnot x_1\lor\lnot x_2\lor\lnot x_3)$ se obtienen 3 categorías, 3
+reglas y 3 instancias con
+\[
+\begin{array}{lll}
+S_{V_1}=\{r_1\}, & S_{V_2}=\{r_2\}, & S_{V_3}=\{r_1,r_2\},\\
+S_{F_1}=\{r_2,r_3\}, & S_{F_2}=\{r_1,r_3\}, & S_{F_3}=\{r_3\}.
+\end{array}
+\]
+La configuración $(F_1,F_2,V_3)$ cubre $\{r_2,r_3\}\cup\{r_1,r_3\}\cup
+\{r_1,r_2\}=R$: resuelve las tres instancias, y la asignación
+$x_1=x_2=\text{falso}$, $x_3=\text{verdadero}$ satisface $\varphi$.
+\end{ejemplo}
+
+\paragraph{Tamaño de la instancia construida y tiempo.} La instancia destino
+se escribe completa con la representación de la
+sección~\ref{sec:representacion}:
+\begin{itemize}
+  \item $2m$ conjuntos $S_o$, cada uno un vector de $n$ bits: $2mn$ bits.
+    Se crean en cero, $O(mn)$, y luego se recorre la fórmula una vez: por
+    cada uno de los a lo sumo $3n$ literales se enciende un bit, $O(n)$.
+  \item $n$ conjuntos $R_i$ de un solo elemento: guardados como el índice de
+    su regla son $n$ índices, es decir $O(n)$ palabras de máquina u
+    $O(n\log n)$ bits. (Nuestro código los guarda también como vectores de
+    $n$ bits, que serían $n^2$ bits; sigue siendo polinomial.)
+  \item El umbral $t=n$.
+\end{itemize}
+Con los $R_i$ guardados como índice, la construcción toma $O(m\cdot n)$
+operaciones (contando como una operación escribir un bit o un índice). Con
+los $R_i$ como vectores de bits, que es la representación de la
+definición~\ref{def:tamano}, toma $O(mn+n^2)$. En los dos casos es
+polinomial en el tamaño de la fórmula, que es lo que exige una reducción. Lo
+importante: \textbf{nunca se
+enumeran las $2^m$ configuraciones}; solo se escriben las $2m$ opciones. El
+espacio exponencial queda implícito, igual que en la
+definición~\ref{def:tamano}. El código es \texttt{desde\_3sat} en
+\archivo{codigo/reduccion.py}.
+
+\paragraph{Correspondencia.} A cada configuración $c=(o_1,\dots,o_m)$ le
+asociamos la asignación $a_c$ que pone $x_j$ en verdadero si $o_j=V_j$ y en
+falso si $o_j=F_j$. Es una biyección entre configuraciones y asignaciones:
+de la asignación $a$ se recupera la configuración $c_a$ eligiendo $V_j$
+cuando $a(x_j)$ es verdadero y $F_j$ cuando es falso.
+
+\begin{lema}[Instancia resuelta $\Leftrightarrow$ cláusula satisfecha]
+\label{lema:clausula}
+Para toda configuración $c$ y toda $i$: $c$ resuelve la instancia $i$ si y
+solo si $a_c$ satisface la cláusula $\varphi_i$.
+\end{lema}
+\begin{proof}
+Encadenando equivalencias:
+\begin{align*}
+c \text{ resuelve } i
+ &\iff \{r_i\}\subseteq S(c)=\textstyle\bigcup_j S_{o_j}
+   && \text{(porque } R_i=\{r_i\})\\
+ &\iff \text{existe } j \text{ con } r_i\in S_{o_j}
+   && \text{(unión)}\\
+ &\iff \text{existe } j \text{ con }
+   \begin{cases}o_j=V_j \text{ y } x_j \text{ aparece en }\varphi_i, \text{ o}\\
+                o_j=F_j \text{ y } \lnot x_j \text{ aparece en }\varphi_i\end{cases}
+   && \text{(construcción)}\\
+ &\iff \varphi_i \text{ tiene un literal verdadero bajo } a_c
+   && \text{(definición de } a_c)\\
+ &\iff a_c \text{ satisface } \varphi_i. && \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposicion}[NP-dureza de \textsc{Prompt-Dec}]\label{prop:np}
+Existe una configuración que resuelve las $n$ instancias si y solo si la
+fórmula es satisfacible.
+\end{proposicion}
+\begin{proof}
+($\Leftarrow$, de la fórmula al \emph{prompt}) Si $a$ satisface la fórmula,
+satisface cada $\varphi_i$. Tomamos $c_a$; como $a_{c_a}=a$, el
+lema~\ref{lema:clausula} dice que $c_a$ resuelve cada instancia $i$. Son $n$
+instancias resueltas, que alcanza el umbral $t=n$.
+
+($\Rightarrow$, del \emph{prompt} a la fórmula) Si $c$ resuelve las $n$
+instancias, por el lema~\ref{lema:clausula} la asignación $a_c$ satisface
+cada una de las $n$ cláusulas, es decir, satisface la fórmula.
+\end{proof}
+
+De hecho el lema dice algo más fuerte: para \emph{toda} configuración, el
+número de instancias resueltas por $c$ es exactamente el número de cláusulas
+que satisface $a_c$.
+
+\paragraph{Conclusión.}
+\begin{itemize}
+  \item \textsc{Prompt-Dec} es \textbf{NP-difícil}: la construcción es
+    polinomial y, por la proposición~\ref{prop:np}, responde 3-SAT, que es
+    NP-completo (Cook, 1971; Karp, 1972).
+  \item \textsc{Prompt-Dec} está en NP: el certificado es la configuración,
+    y verificarla cuesta $O((m+n)\rho)$. Luego es \textbf{NP-completo}.
+  \item La \textbf{versión de optimización} (definición~\ref{def:parte1}) es
+    NP-difícil: si un algoritmo polinomial devolviera la mejor configuración,
+    bastaría comparar su valor con $t$ para decidir \textsc{Prompt-Dec}.
+  \item La dureza aparece ya en el caso más simple posible: dos opciones por
+    categoría y una sola regla por instancia.
+\end{itemize}
+Esto no contradice la sección~\ref{sec:backtracking}: el exacto es
+exponencial en $m$ y, salvo que $\mathrm{P}=\mathrm{NP}$, no existe un
+algoritmo exacto de tiempo polinomial. (Eso es lo que queda demostrado; no
+afirmamos que el crecimiento tenga que ser exactamente $K^m$.)
+
+% ---------------------------------------------------------------------------
+\subsection{Heurística: búsqueda local por coordenadas}
+\label{sec:coordenadas}
+
+\begin{algorithm}[h]
+\caption{Búsqueda local por coordenadas (Algoritmo 2.3.2 del enunciado)}
+\label{alg:coordenadas}
+\begin{algorithmic}[1]
+\State $c\gets$ configuración inicial
+\Repeat
+  \For{$j=1,\dots,m$}
+    \State probar todas las opciones de la categoría $j$ dejando fijas las otras $m-1$
+    \State quedarse con la mejor (si ninguna mejora estrictamente, no se cambia)
+  \EndFor
+\Until{una pasada completa no mejora nada, o se llega a $I$ pasadas}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Función de eficiencia.} Una pasada evalúa $\sum_jk_j\le mK$
+configuraciones. Evaluar una configuración cuesta $O(m\rho+n\rho)$: $m$
+uniones y $n$ comprobaciones. Con $I$ pasadas,
+\[
+  T(m,K,n,\rho,I)\;=\;O\bigl(I\cdot m\cdot K\cdot(m+n)\cdot\rho\bigr)
+  \;=\;O(I\cdot m\cdot K\cdot n\cdot\rho)\quad\text{cuando } m\le n,
+\]
+que es el caso de todas nuestras instancias. (Si $m>n$ se llega a la misma
+expresión guardando, para cada regla, cuántas de las opciones elegidas la
+cubren: cambiar una categoría cuesta entonces $O(\rho)$ en vez de
+$O(m\rho)$. Nuestro código hace la evaluación directa.)
+
+Es polinomial. Además, aunque no se limite $I$, el algoritmo termina: cada
+pasada que mejora sube el valor en al menos 1 y el valor no pasa de $n$, así
+que se ejecutan a lo sumo $n$ pasadas con mejora más una final que confirma
+la convergencia: nunca más de $n+1$.
+
+\subsubsection{Garantía de aproximación con una regla por instancia}
+
+En este caso conviene mirar el valor como función de un \emph{conjunto de
+opciones} $X$ (de cualquier categoría, incluso varias de la misma):
+\[
+  f(X)\;=\;\Bigl|\Bigl\{\,i : r_i\in\textstyle\bigcup_{o\in X}S_o\Bigr\}\Bigr|,
+  \qquad\text{donde } R_i=\{r_i\}.
+\]
+\begin{itemize}
+  \item $f$ es una \textbf{función de cobertura}: cuenta cuántas instancias
+    quedan <<tocadas>> por la unión.
+  \item Es \textbf{monótona}: agregar opciones no quita reglas, $X\subseteq
+    Y\Rightarrow f(X)\le f(Y)$.
+  \item Es \textbf{submodular} (rendimientos decrecientes): si $X\subseteq
+    Y$, lo que una opción $o$ agrega a $Y$ son las instancias cuya regla está
+    en $S_o$ y no estaba cubierta por $Y$; todas ellas tampoco estaban
+    cubiertas por $X$. Luego $f(Y\cup\{o\})-f(Y)\le f(X\cup\{o\})-f(X)$.
+  \item <<A lo sumo una opción por categoría>> es una restricción de
+    \textbf{matroide de partición}.
+\end{itemize}
+
+\begin{teorema}[Fisher, Nemhauser y Wolsey, 1978]\label{teo:voraz}
+Si $|R_i|=1$ para toda instancia, la pasada voraz que arranca sin ninguna
+opción elegida y recorre las categorías una vez, eligiendo en cada una la
+opción que más aumenta $f$, resuelve al menos la mitad de las instancias que
+resuelve el óptimo.
+\end{teorema}
+Este es el resultado del algoritmo <<localmente voraz>> de Fisher, Nemhauser
+y Wolsey (1978) para funciones monótonas submodulares sobre un matroide de
+partición. Lo aplicamos tal cual; como la demostración en nuestro caso es
+corta, la incluimos para poder defenderla.
+\begin{proof}
+Sean $g_1,\dots,g_m$ las opciones que elige la pasada voraz,
+$G_j=\{g_1,\dots,g_j\}$, $G=G_m$, y sea $O=\{o^*_1,\dots,o^*_m\}$ una
+configuración óptima ($o^*_j$ de la categoría $j$). Entonces
+\begin{align*}
+f(O) &\le f(G\cup O) && \text{(monotonía)}\\
+ &= f(G)+\sum_{j=1}^{m}\Bigl[f\bigl(G\cup\{o^*_1,\dots,o^*_j\}\bigr)
+        -f\bigl(G\cup\{o^*_1,\dots,o^*_{j-1}\}\bigr)\Bigr] && \text{(telescópica)}\\
+ &\le f(G)+\sum_{j=1}^{m}\Bigl[f\bigl(G_{j-1}\cup\{o^*_j\}\bigr)-f(G_{j-1})\Bigr]
+     && \text{(submodularidad)}\\
+ &\le f(G)+\sum_{j=1}^{m}\Bigl[f(G_j)-f(G_{j-1})\Bigr]
+     && \text{(elección voraz)}\\
+ &= f(G)+f(G)-f(\emptyset)\;=\;2f(G).
+\end{align*}
+La submodularidad se aplica porque $G_{j-1}\subseteq G\cup\{o^*_1,\dots,
+o^*_{j-1}\}$: la ganancia de $o^*_j$ sobre el conjunto pequeño es al menos
+la que tiene sobre el grande. La elección voraz dice que en el paso $j$ el
+algoritmo pudo tomar $o^*_j$ y prefirió $g_j$, así que $g_j$ ganaba al menos
+lo mismo.
+\end{proof}
+
+La pasada voraz es \texttt{voraz} en \archivo{codigo/heuristicas.py} y cuesta
+$O(m\cdot K\cdot n\cdot\rho)$: una pasada. Es un algoritmo distinto de la
+búsqueda por coordenadas (construye desde cero en vez de mejorar una
+configuración completa), pero se conectan así:
+
+\begin{proposicion}[La búsqueda por coordenadas hereda la garantía]
+\label{prop:local}
+Si $|R_i|=1$ para toda instancia, toda configuración en la que la búsqueda
+por coordenadas converge resuelve al menos la mitad del óptimo, sin importar
+desde dónde arrancó.
+\end{proposicion}
+\begin{proof}
+Sea $L=\{l_1,\dots,l_m\}$ la configuración final: ninguna sustitución de una
+sola opción la mejora, $f(L\setminus\{l_j\}\cup\{o\})\le f(L)$ para toda
+opción $o$ de la categoría $j$. Con $O$ como antes:
+\begin{align*}
+f(O)&\le f(L\cup O)\le f(L)+\sum_{j}\bigl[f(L\cup\{o^*_j\})-f(L)\bigr]
+   && \text{(monotonía y submodularidad)}\\
+ &\le f(L)+\sum_{j}\bigl[f(L\setminus\{l_j\}\cup\{o^*_j\})-f(L\setminus\{l_j\})\bigr]
+   && \text{(submodularidad)}\\
+ &\le f(L)+\sum_{j}\bigl[f(L)-f(L\setminus\{l_j\})\bigr]
+   && \text{(}L\text{ es óptimo local)}\\
+ &\le f(L)+\sum_{j}\bigl[f(\{l_1,\dots,l_j\})-f(\{l_1,\dots,l_{j-1}\})\bigr]=2f(L)
+   && \text{(submodularidad)}.
+\end{align*}
+En el último paso, $f(L)-f(L\setminus\{l_j\})\le f(\{l_1,\dots,l_j\})-
+f(\{l_1,\dots,l_{j-1}\})$ porque $\{l_1,\dots,l_{j-1}\}\subseteq
+L\setminus\{l_j\}$, y la suma telescópica vale $f(L)-f(\emptyset)=f(L)$.
+\end{proof}
+
+\paragraph{Ajuste del factor $1/2$.} El factor no se puede mejorar para estos algoritmos. Tómense
+dos categorías con $S_{A_1}=\{r_1\}$, $S_{A_2}=\{r_2\}$, $S_{B_1}=\{r_1\}$,
+$S_{B_2}=\emptyset$; $q+1$ instancias que exigen $r_1$ y $q$ que exigen
+$r_2$. El voraz elige $A_1$ (gana $q+1$ contra $q$) y después $B$ ya no
+aporta nada: resuelve $q+1$. El óptimo $(A_2,B_1)$ resuelve $2q+1$. La razón
+$\frac{q+1}{2q+1}$ tiende a $1/2$, y $(A_1,B_2)$ es además un óptimo local de
+la búsqueda por coordenadas. Lo comprobamos con el código para $q=1,5,100$.
+
+\subsubsection{Ausencia de garantía en el caso general: contraejemplo}
+\label{sec:contraejemplo}
+
+Cuando una instancia exige varias reglas, $f$ puede dejar de ser
+submodular: una opción puede no servir de nada sola y valer mucho acompañada (rendimientos
+\emph{crecientes}). Ya lo vimos con $A_2$ en el ejemplo de la
+sección~\ref{sec:ejemplo-juguete}.
+
+\paragraph{Ejemplo 2.1 del enunciado.} Categorías $A$ y $B$ con opciones
+$A_1,A_2,B_1,B_2$; cada opción satisface una regla propia ($a_1,a_2,b_1,
+b_2$). Una instancia exige $\{a_1,b_1\}$ y otras $q$ exigen $\{a_2,b_2\}$,
+con $q\ge2$ entero.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $B_1$ & $B_2$\\
+\midrule
+$A_1$ & \textbf{1} (partida) & 0\\
+$A_2$ & 0 & $\boldsymbol{q}$ (óptimo)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Desde $(A_1,B_1)$, cambiar una sola coordenada lleva a un 0: la búsqueda
+local se detiene con valor 1. El óptimo vale $q$ y la razón $1/q$ es tan
+mala como se quiera. La submodularidad falla exactamente aquí: agregar $A_2$
+a $\{B_2\}$ aporta $q$, pero agregar $A_2$ al conjunto vacío aporta 0.
+
+\paragraph{Generalización a $m$ categorías.} Con $m\ge2$ categorías binarias,
+cada opción con su regla propia, una instancia que exige las $m$ reglas de
+las opciones <<0>> y $q$ instancias que exigen las $m$ reglas de las
+opciones <<1>> (función \texttt{contraejemplo(q, m)}):
+\begin{itemize}
+  \item $f(0,\dots,0)=1$, $f(1,\dots,1)=q$ y $f(c)=0$ para las otras
+    $2^m-2$ configuraciones.
+  \item Para pasar de la trampa al óptimo hay que cambiar las $m$
+    coordenadas \emph{a la vez}. Cualquier método que acepte solo mejoras y
+    cambie menos de $m$ coordenadas por paso se queda en 1.
+  \item Fuera de los dos puntos, el paisaje es una meseta en 0: el valor no
+    da ninguna pista de hacia dónde está el óptimo. Un método que pruebe
+    configuraciones al azar (uniformes e independientes) necesita en
+    promedio $2^m$ evaluaciones para tropezar con él.
+  \item La pasada voraz desde cero cae en la misma trampa: en las primeras
+    $m-1$ decisiones todas las ganancias son 0 y el empate se resuelve hacia
+    la opción <<0>>; en la última, la opción <<0>> gana 1 y la <<1>> gana 0.
+    Termina en $(0,\dots,0)$.
+\end{itemize}
+Conclusión: en el caso general la búsqueda local \textbf{no tiene razón de
+aproximación acotada}, y aumentar $m$ vuelve la trampa exponencialmente más
+difícil de abandonar. La sección~\ref{sec:exp1} lo mide.
+
+% ---------------------------------------------------------------------------
+\subsection{Variante: metaheurísticas (recocido simulado y algoritmo genético)}
+\label{sec:metaheuristicas}
+
+Las dos trabajan sobre la tupla $(o_1,\dots,o_m)$ con dos operadores
+(\archivo{codigo/metaheuristicas.py}):
+\begin{itemize}
+  \item \textbf{Mutación:} se elige una categoría al azar y se cambia su
+    opción por otra distinta. Es el mismo vecindario de la búsqueda por
+    coordenadas, pero visitado al azar.
+  \item \textbf{Cruce uniforme:} el hijo toma cada categoría de uno de sus
+    dos padres con probabilidad $1/2$.
+\end{itemize}
+
+\paragraph{Recocido simulado.} Se propone un vecino por mutación. Si es
+igual o mejor se acepta; si es peor en $d$ instancias se acepta con
+probabilidad $e^{-d/\tau}$, donde la temperatura $\tau$ empieza en $\tau_0$
+y se multiplica por $0{,}995$ en cada paso. Con $\tau$ alta se permite
+empeorar (para salir de trampas); con $\tau$ baja se comporta como búsqueda
+local.
+
+\paragraph{Algoritmo genético.} Población de 20 configuraciones; cada hijo
+sale de dos padres elegidos por torneo, se cruzan y con probabilidad
+$0{,}2$ se muta; el mejor individuo siempre pasa a la siguiente generación.
+
+\paragraph{Función de eficiencia.} Las dos reciben un presupuesto de $E$
+evaluaciones y cada evaluación cuesta $O(m\rho+n\rho)$:
+$T=O(E\cdot(m+n)\cdot\rho)$. No tienen garantía de aproximación; qué tanto
+se acercan al óptimo es una pregunta experimental
+(sección~\ref{sec:exp1}).
+
+% ---------------------------------------------------------------------------
+\subsection{Variante: la temperatura como sexta categoría (efecto en la Parte 1)}
+\label{sec:temp-parte1}
+
+Agregar la temperatura con 3 niveles lleva $k$ a $(4,3,3,2,2,3)$ y
+\[
+  |\C|=144\cdot3=432,\qquad
+  N=1+4+12+36+72+144+432=701\ \le\ 2\cdot432-1=863 .
+\]
+La deducción de la sección~\ref{sec:T-backtracking} no cambia: $m$ pasa de 5
+a 6, $|\C|$ se triplica y con él la cota: $T=O(432\cdot n\cdot\rho)$. El
+árbol completo pasa de 269 a 701 nodos ($2{,}6$ veces). Lo que sí hay que
+medir es cuánto de ese árbol se visita en la práctica
+(sección~\ref{sec:exp1}).

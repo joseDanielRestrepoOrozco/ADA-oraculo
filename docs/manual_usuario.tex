@@ -1,0 +1,511 @@
+\documentclass[11pt]{article}
+\input{preambulo.tex}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\vea}[1]{\par\textbf{Debe ver.} #1}
+\newcommand{\tiempo}[1]{\par\textbf{Tiempo.} #1}
+
+\begin{document}
+\encabezado{Manual de usuario}
+\portada{Manual de usuario}{\proyecto}
+\tableofcontents
+
+\clearpage
+\section{Inicio rápido}
+Abra una terminal en la raíz del proyecto, donde están \archivo{requisitos.txt}
+y la carpeta \archivo{pruebas/}. \tiempo{La instalación depende de la máquina
+y de la conexión. La ejecución de las pruebas tomó 16 segundos en la máquina
+usada para verificar el manual.}
+
+Si aún no tiene la carpeta, descargue el ZIP del repositorio con
+\textbf{Code} $>$ \textbf{Download ZIP} y abra la carpeta que resulte de
+descomprimirlo.
+\href{https://github.com/joseDanielRestrepoOrozco/ADA-2026-2}{Repositorio del equipo}.
+
+\subsection*{Linux o macOS}
+\begin{enumerate}
+\item Cree el entorno e instale las dependencias de CPU. Si su sistema ofrece
+  Python 3 como \texttt{python3}, use ese nombre para crear el entorno.
+\begin{lstlisting}
+python -m venv .venv && .venv/bin/pip install -r requisitos.txt
+\end{lstlisting}
+\vea{La carpeta \archivo{.venv/} y un mensaje de instalación completa,
+\texttt{Successfully installed} en un entorno nuevo.}
+\item Ejecute las pruebas.
+\begin{lstlisting}
+.venv/bin/python -m pytest pruebas -q
+\end{lstlisting}
+\vea{Una línea como \texttt{57 passed in 16.42s}. El tiempo puede variar.}
+\end{enumerate}
+
+\subsection*{Windows PowerShell}
+\begin{enumerate}
+\item Cree el entorno local.
+\begin{lstlisting}
+python -m venv .venv
+\end{lstlisting}
+\vea{La carpeta \archivo{.venv/Scripts/}. El comando suele terminar en silencio.}
+\item Instale las dependencias de CPU.
+\begin{lstlisting}
+.\.venv\Scripts\python -m pip install -r requisitos.txt
+\end{lstlisting}
+\vea{\texttt{Successfully installed} en un entorno nuevo.}
+\item Ejecute las pruebas.
+\begin{lstlisting}
+.\.venv\Scripts\python -m pytest pruebas -q
+\end{lstlisting}
+\vea{Una línea final con \texttt{passed}.}
+\end{enumerate}
+
+\begin{ojo}
+\archivo{requisitos.txt} instala NumPy, Matplotlib y pytest para el trabajo
+local. El instalador \archivo{codigo/preparar_colab.sh} prepara las librerías
+del modelo real dentro de Colab.
+\end{ojo}
+
+\clearpage
+\section{Contenido de la entrega}
+Abra la ruta de la primera columna según lo que quiera hacer.
+\tiempo{Depende de la máquina.}
+
+\begingroup\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{@{}P{.31\linewidth}P{.62\linewidth}@{}}
+\toprule
+Abra & Qué encuentra y para qué sirve \\
+\midrule
+\archivo{codigo/} &
+Los algoritmos y los programas que repiten los experimentos. Use esta carpeta
+para probar un problema propio o ver cómo se obtuvo una medida. \\
+\archivo{pruebas/} &
+Las pruebas que ejecuta \texttt{pytest}. Use sus resultados para comprobar que
+el código local quedó instalado. \\
+\archivo{notebooks/} &
+Los dos cuadernos para Colab. Abra el 01 para repetir la búsqueda del modelo
+real o el 02 para medir la configuración de la entrega. \\
+\archivo{evidencias/sintetico/} &
+Los CSV de ambas partes. Ábralos en una hoja de cálculo para ver valores por
+algoritmo, tamaño del problema o presupuesto. \\
+\archivo{evidencias/real/} &
+Los registros y cachés de la corrida con GPU. Abra los JSON para leer resúmenes
+y resultados individuales. En \archivo{evidencias/historico_mn5/} están los
+resúmenes históricos de MareNostrum~5. El script
+\archivo{parte2_datos_reales.py}, en \archivo{codigo/}, compara métodos
+con las respuestas del registro original, sin usar GPU. \\
+\archivo{figuras/} &
+Las gráficas en PDF y PNG. Use \archivo{parte1/} para los experimentos exactos
+y las heurísticas, y \archivo{parte2/} para las comparaciones con ruido. \\
+\archivo{docs/} &
+El informe y los manuales, sus fuentes LaTeX y el script para compilar los PDF.
+En \archivo{docs/enunciado/} están los materiales del enunciado. \\
+Raíz del proyecto &
+\archivo{README.md} orienta la instalación. El cuaderno 02 lee
+\archivo{entrega.json} y, de forma predeterminada, \archivo{datos_visibles.json}.
+\archivo{ayudas.py} y \archivo{oraculo.py} son los archivos del curso. \\
+\bottomrule
+\end{tabular}\endgroup
+
+\clearpage
+\section{Tarea 1: reproducción de los experimentos sintéticos}
+Abra una terminal en la raíz del proyecto con \archivo{.venv/} ya creado.
+\tiempo{La Parte 1 tomó 59 segundos en la máquina usada
+para verificar el manual. La Parte 2 depende de la máquina. El script
+de compilación estima unos 3 minutos en la primera descarga de paquetes.}
+
+\begin{enumerate}
+\item Ejecute la Parte 1.
+\begin{lstlisting}
+.venv/bin/python codigo/experimentos_parte1.py
+\end{lstlisting}
+\vea{Una línea \texttt{convergencia listo (... s)} al final. Los CSV y
+\archivo{resumen.json} quedan en \archivo{evidencias/sintetico/parte1/}.
+Las figuras PDF y PNG quedan en \archivo{figuras/parte1/}.}
+
+\item Ejecute la Parte 2.
+\begin{lstlisting}
+.venv/bin/python codigo/experimentos_parte2.py
+\end{lstlisting}
+\vea{Líneas con el nombre y la duración de cada experimento, como
+\texttt{tabla\_eliminacion \textperiodcentered{} ... s}.
+Los CSV y \archivo{resumen.json} quedan en \archivo{evidencias/sintetico/parte2/}.
+Las figuras quedan en \archivo{figuras/parte2/}.}
+
+\item Regenere las tablas del informe a partir de las evidencias.
+\begin{lstlisting}
+.venv/bin/python codigo/tablas.py
+\end{lstlisting}
+\vea{Una línea que termina en
+\texttt{datos escritos en docs/tablas/numeros.tex}.}
+
+\item Compile los PDF. Use Bash con Tectonic instalado o Docker en ejecución.
+En Windows puede usar Bash desde WSL, con Tectonic o Docker disponible allí.
+\begin{lstlisting}
+bash docs/compilar.sh
+\end{lstlisting}
+\vea{Un encabezado como \texttt{== manual\_usuario.tex} y los PDF en
+\archivo{docs/}.}
+\end{enumerate}
+
+\begin{ojo}
+En PowerShell, para los primeros tres pasos use
+\texttt{.\textbackslash.venv\textbackslash Scripts\textbackslash python}
+en lugar de \archivo{.venv/bin/python}. Si quiere compilar solo este manual,
+ejecute el siguiente comando desde la raíz.
+\begin{lstlisting}
+bash docs/compilar.sh manual_usuario.tex
+\end{lstlisting}
+\end{ojo}
+
+\clearpage
+\section{Tarea 2: repetición de la búsqueda con el modelo real en Colab}
+Abra \archivo{notebooks/01_busqueda_y_resultados.ipynb} desde la pestaña
+\textbf{GitHub} del selector de cuadernos de Colab. Pegue la URL del
+repositorio y elija el cuaderno 01.
+\href{https://colab.research.google.com/}{Google Colab}
+\textperiodcentered{}
+\href{https://github.com/joseDanielRestrepoOrozco/ADA-2026-2}{Repositorio del equipo}.
+\tiempo{El cuaderno indica unos 5 minutos con el caché de búsqueda y cerca de
+1 hora en una A100 si debe repetir la búsqueda. La prueba de robustez usa
+su propio caché.}
+
+\textbf{Sin GitHub.} Si tiene la entrega como archivo comprimido, también
+funciona:
+\begin{enumerate}
+\item Suba el cuaderno a Colab (\textbf{Archivo} $>$ \textbf{Subir
+  cuaderno}).
+\item Suba el archivo comprimido al panel \textbf{Archivos} de ese mismo
+  cuaderno.
+\item Añada una celda \emph{al principio} con esta línea y ejecútela.
+  Cambie \archivo{entrega.zip} por el nombre de su archivo.
+\begin{lstlisting}
+!unzip -q entrega.zip -d /content/proyecto
+\end{lstlisting}
+\item Compruebe que existe \archivo{/content/proyecto/codigo/}. Si el
+  archivo comprimido traía una carpeta de más (pasa con los que se bajan de
+  GitHub), súbala un nivel. Cambie \archivo{CARPETA} por su nombre.
+\begin{lstlisting}
+!mv /content/proyecto/CARPETA/* /content/proyecto/
+\end{lstlisting}
+\end{enumerate}
+La primera celda del cuaderno usa \archivo{/content/proyecto/} si existe y
+no clona nada. Hay que hacerlo en cada cuaderno, porque cada uno tiene su
+propia máquina. Después de la celda de preparación \emph{no} hace falta
+reiniciar el entorno, aunque uno de los instaladores lo sugiera.
+
+\begin{enumerate}
+\item Seleccione \textbf{Entorno de ejecución} $>$ \textbf{Cambiar tipo de
+entorno de ejecución} $>$ \textbf{GPU}.
+\vea{GPU como acelerador de hardware.}
+
+\item Ajuste \texttt{LOTE} en la sección 2 según la GPU asignada.
+\vea{\texttt{LOTE = 96} para A100 o \texttt{LOTE = 16} para T4.}
+
+\item Pulse \textbf{Entorno de ejecución} $>$ \textbf{Ejecutar todo}.
+\vea{Las siguientes salidas en el cuaderno.}
+\end{enumerate}
+
+\begin{tabular}{@{}P{.23\linewidth}P{.70\linewidth}@{}}
+\toprule
+Sección & Qué aparece \\
+\midrule
+1. Preparar & \texttt{entorno listo}. \\
+2. Modelo & El nombre del modelo, la VRAM y los tamaños de búsqueda (100)
+y validación (87). Si hay caché, aparece \texttt{caché: N respuestas recuperadas}. \\
+3. Búsqueda & Aciertos sobre instancias, \texttt{nuevas=...} y la configuración
+por evaluación. Aparecen dos resúmenes, uno por cada punto de partida. \\
+4. Comparación & \texttt{evaluaciones: ... originales, ... repetidas} y
+\texttt{evaluaciones con resultado distinto: ...}. \\
+5. Costo & Gráfica del mejor número de aciertos y la línea
+\texttt{consultas nuevas: ...} de la corrida original. \\
+6. Fallos & Configuración elegida, restricciones que fallaron y hasta dos
+respuestas completas. \\
+7. Robustez & Un registro por candidata con los aciertos en lote 96 y lote 16. \\
+8. Entrega & \texttt{candidata:}, tres líneas de \texttt{validación:}
+(primera entrega, campaña planificada y candidata), lo que elige la regla
+original y la corregida, y el JSON final. Una configuración reemplaza a la
+vigente solo si iguala o mejora su precisión en validación. La regla se
+corrigió después de ver su primer resultado; el porqué está en la bitácora,
+entrada 20. \\
+\bottomrule
+\end{tabular}
+
+Cada consulta nueva es un par configuración--instancia que requirió una
+generación en la GPU. El tope de la campaña es 12\,000 consultas nuevas.
+Con el caché entregado, \archivo{cache_oraculo.json} en
+\archivo{evidencias/real/}, la sección 3 reutiliza todas las respuestas y muestra \texttt{nuevas=0}. El cuaderno igualmente carga el
+modelo. La robustez y la validación final solo generan las respuestas que
+falten en \archivo{cache_lote16.json}.
+
+En \textbf{Archivos}, abra \archivo{evidencias/real/}. Allí queda:
+\begin{itemize}
+\item \archivo{repeticion/}: los registros y resúmenes de las búsquedas que
+  acaba de repetir. Los del segundo arranque llevan el sufijo
+  \archivo{_segundo_arranque}.
+\item Los dos registros originales, sin cambios.
+\item \archivo{robustez_lote.json} y \archivo{decision_entrega.json}.
+\end{itemize}
+La sección 8 escribe \archivo{entrega.json} en la raíz del proyecto. Si
+Colab clonó el repositorio, esa raíz es \archivo{/content/proyecto/}.
+
+\clearpage
+\section{Tarea 3: evaluación de la entrega sobre cualquier archivo de instancias}
+Abra \archivo{notebooks/02_evaluacion_entrega.ipynb} en Colab, desde el
+mismo repositorio de la sección anterior.
+\tiempo{Depende de la máquina, del número de instancias y del caché.}
+
+\begin{enumerate}
+\item Seleccione GPU en \textbf{Cambiar tipo de entorno de ejecución}.
+\vea{GPU como acelerador de hardware.}
+
+\item Ajuste la primera celda según el archivo y el modelo que quiera evaluar.
+\vea{Las variables de la tabla con las rutas y los valores de su corrida.}
+\end{enumerate}
+
+\begin{tabular}{@{}P{.20\linewidth}P{.73\linewidth}@{}}
+\toprule
+Variable & Valor inicial y uso \\
+\midrule
+\texttt{DATOS} & \archivo{datos_visibles.json}. Archivo JSON con las
+instancias que se van a calificar. \\
+\texttt{MODELO} & \texttt{qwen17b}. Alias de \archivo{ayudas.py} o ID
+público de Hugging Face, con la forma \texttt{organización/modelo}. \\
+\texttt{ENTREGA} & \archivo{entrega.json}. Archivo que contiene la
+configuración que va a calificar. \\
+\texttt{SEMILLA} & \texttt{1}. Fija el muestreo cuando la temperatura es
+mayor que cero. \\
+\texttt{LOTE} & \texttt{16}. Máximo de solicitudes que se agrupan por tanda. \\
+\texttt{PRESUPUESTO} & \texttt{32\_000\_000}. Limita el tamaño de los lotes
+según la longitud de los textos. Se evalúa todo el archivo. \\
+\texttt{REGISTROS} & \texttt{[]}. Registros adicionales de verificadores
+si hay familias de reglas fuera del registro del curso. \\
+\texttt{CACHE} & \archivo{evidencias/real/}\allowbreak\archivo{cache_evaluacion.json}.
+Guarda respuestas completas. Si cambia \texttt{DATOS}, el cuaderno añade
+el nombre de ese archivo al caché y al resultado (\texttt{SALIDA}), para no
+mezclar respuestas de archivos distintos. Único caso que debe cuidar: si su
+archivo también se llama \archivo{datos_visibles.json}, borre antes
+\archivo{cache_evaluacion.json}. \\
+\bottomrule
+\end{tabular}
+
+Para otro conjunto de datos, súbalo desde \textbf{Archivos} y ponga su
+ruta absoluta en \texttt{DATOS}, por ejemplo \archivo{/content/otro.json}.
+Use la estructura de \archivo{datos_visibles.json}. El JSON trae una lista de instancias
+con \texttt{id} único, \texttt{prompt}, \texttt{ids} y \texttt{kwargs}.
+Para otro modelo, cambie \texttt{MODELO} por el alias o ID de un modelo
+compatible con GPU y con plantilla de chat.
+
+\begin{enumerate}[resume]
+\item Pulse \textbf{Ejecutar todo}.
+\vea{\texttt{entrega válida:}, luego \texttt{instancias evaluadas: 450 de 450}
+si usa el archivo visible y una línea de aciertos y precisión.
+Se evalúan todas las filas, incluidas las marcadas como
+\texttt{descartada}. El campo \texttt{split} solo agrupa el detalle.}
+
+\item Abra \archivo{evidencias/real/evaluacion_entrega.json} en el panel
+\textbf{Archivos}.
+\vea{La precisión, el total de aciertos y, por cada instancia, su ID, si fue
+un acierto y la primera regla que falló, cuando corresponda. Con otro
+archivo de instancias, el nombre lleva el de ese archivo, por ejemplo
+\archivo{evaluacion_entrega_privadas.json}. El cuaderno termina con esta
+línea.}
+\begin{lstlisting}
+guardado en evidencias/real/evaluacion_entrega.json
+\end{lstlisting}
+\end{enumerate}
+
+\clearpage
+\section{Tarea 4: uso de los algoritmos en un problema propio}
+Abra una terminal en la raíz del proyecto con \archivo{.venv/} ya creado.
+\tiempo{Depende de la máquina.}
+
+\begin{enumerate}
+\item Entre en la carpeta que contiene los módulos.
+\begin{lstlisting}
+cd codigo
+\end{lstlisting}
+\vea{Que la carpeta actual termina en \archivo{codigo/}.}
+
+\item Abra Python desde esa carpeta.
+\begin{lstlisting}
+../.venv/bin/python
+\end{lstlisting}
+En PowerShell use
+\texttt{..\textbackslash.venv\textbackslash Scripts\textbackslash python}.
+\vea{El indicador \texttt{\textgreater\kern0pt\textgreater\kern0pt\textgreater}.}
+
+\item Pegue el ejemplo. Las dos categorías son Rol y Formato. Cada una
+tiene dos opciones. Los números de las cuatro reglas van de 0 a 3.
+\begin{lstlisting}[language=Python]
+from modelo import Problema, mascara
+from exacto import backtracking
+from heuristicas import voraz, busqueda_coordenadas
+from ruidoso import OraculoRuidoso, reparto_uniforme, sequential_halving
+
+m = mascara
+cobertura = [[m([0]), m([1])], [m([2]), m([0, 3])]]
+exigencias = [m(r) for r in ([0], [0, 2], [1, 3], [3])]
+p = Problema(cobertura, exigencias, rho=4)
+
+print("backtracking:", backtracking(p)[:2])
+print("voraz:", voraz(p)[:2])
+print("coordenadas:", busqueda_coordenadas(p, (0, 0))[:2])
+print("uniforme:", reparto_uniforme(OraculoRuidoso(p, 0.1, 0.1, 1), 64))
+print("halving:", sequential_halving(OraculoRuidoso(p, 0.1, 0.1, 1), 64))
+\end{lstlisting}
+\vea{Estas cinco líneas.}
+\begin{lstlisting}
+backtracking: ((1, 1), 3)
+voraz: ((0, 0), 2)
+coordenadas: ((0, 0), 2)
+uniforme: (3, 64)
+halving: (3, 64)
+\end{lstlisting}
+
+\item Cambie \texttt{cobertura}, \texttt{exigencias} y \texttt{rho} para
+representar su problema.
+\vea{En las primeras tres líneas, las opciones escogidas y cuántas instancias
+resuelven. En las últimas dos, el índice de la configuración y las consultas
+gastadas. Con los datos del ejemplo, el índice 3 corresponde a \texttt{(1, 1)}.}
+\end{enumerate}
+
+\clearpage
+\section{Interpretación de los resultados}
+Abra un PDF o PNG en \archivo{figuras/parte1/}, \archivo{figuras/parte2/}
+o \archivo{figuras/real/} y compare curvas con el mismo valor en el eje horizontal.
+\tiempo{Depende de la máquina.}
+
+\begin{tabular}{@{}P{.42\linewidth}P{.51\linewidth}@{}}
+\toprule
+Archivo o prefijo & Qué muestra \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Parte 1}} \\
+\archivo{tiempo_vs_n}, \archivo{tiempo_vs_m},
+\archivo{tiempo_vs_rho} & Cómo cambia el tiempo al variar instancias, categorías
+o reglas, respectivamente. \\
+\archivo{poda_vs_m} & Cuántos nodos visita el algoritmo exacto al crecer
+el número de categorías. \\
+\archivo{base_y_temperatura} & Comparación de los algoritmos exactos
+en el caso base y al añadir temperatura. \\
+\archivo{reduccion_tiempo} & Cuánto tarda construir el problema de
+configuración a partir de una fórmula 3-SAT. \\
+\archivo{voraz_vs_optimo},
+\archivo{coordenadas_vs_optimo} & Cuántos aciertos logra cada heurística
+frente al mejor resultado posible. \\
+\archivo{contraejemplo}, \archivo{contraejemplo_exito} &
+Qué tan lejos queda la búsqueda local del óptimo y con qué frecuencia el
+recocido y el genético llegan a él. \\
+\archivo{convergencia}, \archivo{convergencia_trampa} &
+El mejor número de aciertos hallado a medida que se hacen más evaluaciones. \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Parte 2}} \\
+\archivo{tabla_eliminacion} & Consultas de eliminación sucesiva por ronda. \\
+\archivo{comparacion_base}, \archivo{comparacion_temperatura} &
+Frecuencia de identificar la mejor opción o cuánto se pierde al elegir
+otra, según el presupuesto. \\
+\archivo{cotas_utiles}, \archivo{comparacion_base_cotas} &
+Error observado frente al límite teórico del error. \\
+\archivo{escenarios}, \archivo{ruido} &
+Cómo cambia el resultado al variar la dificultad del caso o el ruido. \\
+\archivo{ucb1_costo}, \archivo{ucb1_costo_tam}, \archivo{ucb1_reparto} &
+Tiempo de UCB1 según el presupuesto y según el número de configuraciones, y
+consultas que asigna a cada configuración. \\
+\archivo{acumulado_vs_simple} &
+Pérdida durante todas las consultas y pérdida por la recomendación final. \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Modelo real} (carpeta \archivo{figuras/real/})} \\
+\archivo{busqueda_costo} & Cada configuración medida con el modelo real y la
+mejor encontrada, contra las consultas gastadas. \\
+\archivo{parte2_datos_reales} & La comparación de la Parte 2 repetida sobre
+las respuestas reales. \\
+\bottomrule
+\end{tabular}
+
+Abra \archivo{entrega.json} en la raíz para ver la configuración que se
+envía a calificar. Las figuras y los puntajes se guardan por separado.
+
+\begin{tabular}{@{}P{.16\linewidth}P{.77\linewidth}@{}}
+\toprule
+Campo & Qué significa \\
+\midrule
+\texttt{grupo} & Identificador del grupo. En este proyecto es \texttt{G07}. \\
+\texttt{semana} & Número entero de la semana de la entrega del curso. \\
+\texttt{config} &
+\texttt{rol}, \texttt{estrategia}, \texttt{formato}, \texttt{estilo} y
+\texttt{cierre} son índices del catálogo de \archivo{oraculo.py}, de 0 a 7.
+\texttt{temperatura} es \texttt{0.0}, \texttt{0.3} o \texttt{0.7}. Cero
+elige directamente el siguiente token más probable. Los otros valores
+usan muestreo. \\
+\bottomrule
+\end{tabular}
+
+\clearpage
+\section{Solución de problemas}
+Busque el síntoma en la primera columna y aplique el arreglo de esa fila.
+\tiempo{Depende de la máquina.}
+
+\begin{tabular}{@{}P{.34\linewidth}P{.24\linewidth}P{.35\linewidth}@{}}
+\toprule
+Dónde y qué se ve & Causa & Arreglo \\
+\midrule
+Ejemplo local. \texttt{ModuleNotFoundError:} \texttt{modelo}. &
+Python se abrió fuera de \archivo{codigo/}. &
+Salga de Python y ábralo desde \archivo{codigo/} con el intérprete
+del entorno virtual. \\
+Pruebas. \texttt{No module named pytest}. &
+Usó otro intérprete o faltó instalar dependencias. &
+Instale \archivo{requisitos.txt} dentro del entorno. Ejecute las pruebas
+con el Python de \archivo{.venv/}. \\
+PDF. \texttt{docker: command not found}. &
+El script no encontró Tectonic ni Docker. &
+Instale Tectonic o instale e inicie Docker. Si Docker ya está instalado y
+el mensaje menciona el daemon, inicie Docker. \\
+Ejemplo propio. \texttt{ValueError: no hay ... instancias distintas}. &
+Una llamada pidió más instancias sin repetir que las que existen. &
+Reduzca \texttt{cuantas} a \texttt{oraculo.n} o menos. La eliminación
+sucesiva ya aplica ese límite por ronda. \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}P{.34\linewidth}P{.24\linewidth}P{.35\linewidth}@{}}
+\toprule
+Dónde y qué se ve & Causa & Arreglo \\
+\midrule
+Colab. \texttt{RuntimeError: No hay GPU}. &
+El entorno está en CPU. &
+Cambie el acelerador a GPU y ejecute el cuaderno desde el comienzo. \\
+Colab. Falla el import de \texttt{open\_instruct}. &
+Faltan los verificadores de \archivo{/content/}\allowbreak\archivo{open-instruct}. &
+Ejecute la celda de preparación hasta ver \texttt{entorno listo}. \\
+Colab. \texttt{OutOfMemoryError} o \texttt{sin VRAM con lote de ...}. &
+El lote excede la memoria de la GPU. &
+Use \texttt{LOTE = 16} en T4. Si persiste, reduzca el lote. \\
+Cuaderno 02. \texttt{AssertionError: índice fuera de rango en ...}. &
+Un índice de \texttt{config} está fuera del catálogo. &
+Corrija el índice dentro de \archivo{entrega.json} (el archivo que indica
+\texttt{ENTREGA}) al valor de 0 a 7 que corresponda. \\
+Colab se desconecta durante una generación. &
+Se interrumpió la sesión. Un entorno nuevo puede perder los archivos locales. &
+Reconecte y ejecute el cuaderno con el mismo caché guardado. Si cambió el
+entorno, restaure una copia del caché en la ruta configurada. \\
+\bottomrule
+\end{tabular}
+
+\clearpage
+\section{Glosario}
+Busque el término que aparece en una salida o en el eje de una figura.
+
+\begin{tabular}{@{}P{.26\linewidth}P{.67\linewidth}@{}}
+\toprule
+Término & Significado \\
+\midrule
+Configuración & Una elección de opción por cada categoría del problema. \\
+Instancia & Solicitud que cuenta como acierto si cumple todas sus reglas. \\
+Regla & Condición que debe cumplir una respuesta, como incluir un título. \\
+Consulta & Evaluación de una configuración sobre una instancia. \\
+Presupuesto & Límite de consultas disponibles en un experimento de búsqueda. \\
+Brecha & Diferencia entre la probabilidad de éxito de la mejor configuración
+y la de una candidata. \\
+Arrepentimiento simple & Brecha de la configuración elegida al final. Vale
+cero si la elegida es óptima. \\
+\bottomrule
+\end{tabular}
+\end{document}

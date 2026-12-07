@@ -1,0 +1,123 @@
+cargando qwen17b → Qwen/Qwen3-1.7B
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<01:41,  3.06it/s]Loading weights:   1%|          | 2/311 [00:00<01:07,  4.58it/s]Loading weights:  26%|██▋       | 82/311 [00:00<00:01, 223.71it/s]Loading weights:  40%|████      | 125/311 [00:00<00:00, 280.61it/s]Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 319.51it/s]Loading weights:  68%|██████▊   | 211/311 [00:00<00:00, 345.53it/s]Loading weights:  82%|████████▏ | 254/311 [00:00<00:00, 368.33it/s]Loading weights:  95%|█████████▍| 295/311 [00:01<00:00, 369.95it/s]Loading weights: 100%|██████████| 311/311 [00:01<00:00, 275.04it/s]
+Qwen/Qwen3-1.7B  VRAM: 3.44 GB
+450 instancias, 2.3 restricciones por instancia
+búsqueda: 100 inst, 2.5 restr/inst
+validación: 87 inst, 2.4 restr/inst
+(263 instancias descartadas: no medían nada — ver `dividir`)
+modo pensamiento: apagado
+caché: 32 respuestas recuperadas
+entrega1:   0%|          | 0/68 [00:00<?, ?inst/s]entrega1:  97%|█████████▋| 66/68 [00:20<00:00,  3.20inst/s]entrega1: 100%|██████████| 68/68 [00:39<00:00,  1.46inst/s]                                                           [entrega1] 15/100  nuevas=68  total_nuevas=68  {'rol': 4, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+entrega1:   0%|          | 0/100 [00:00<?, ?inst/s]entrega1:  96%|█████████▌| 96/100 [00:20<00:00,  4.70inst/s]entrega1: 100%|██████████| 100/100 [00:39<00:00,  2.16inst/s]                                                             [entrega1] 13/100  nuevas=100  total_nuevas=168  {'rol': 1, 'estrategia': 3, 'formato': 0, 'estilo': 5, 'cierre': 3, 'temperatura': 0.0}
+entrega1:   0%|          | 0/100 [00:00<?, ?inst/s]entrega1:  96%|█████████▌| 96/100 [00:20<00:00,  4.73inst/s]entrega1: 100%|██████████| 100/100 [00:39<00:00,  2.16inst/s]                                                             [entrega1] 6/100  nuevas=100  total_nuevas=268  {'rol': 3, 'estrategia': 1, 'formato': 1, 'estilo': 4, 'cierre': 5, 'temperatura': 0.0}
+entrega1:   0%|          | 0/100 [00:00<?, ?inst/s]entrega1:  96%|█████████▌| 96/100 [00:20<00:00,  4.70inst/s]entrega1: 100%|██████████| 100/100 [00:39<00:00,  2.16inst/s]                                                             [entrega1] 10/100  nuevas=100  total_nuevas=368  {'rol': 6, 'estrategia': 2, 'formato': 2, 'estilo': 7, 'cierre': 6, 'temperatura': 0.0}
+[inicio] 15/100  nuevas=0  total_nuevas=368  {'rol': 4, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.73inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                [pasada1-rol] 11/100  nuevas=100  total_nuevas=468  {'rol': 0, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.69inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                [pasada1-rol] 18/100  nuevas=100  total_nuevas=568  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.73inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.15inst/s]                                                                [pasada1-rol] 10/100  nuevas=100  total_nuevas=668  {'rol': 2, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.69inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                [pasada1-rol] 17/100  nuevas=100  total_nuevas=768  {'rol': 3, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada1-rol] 15/100  nuevas=0  total_nuevas=768  {'rol': 4, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.73inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.15inst/s]                                                                [pasada1-rol] 11/100  nuevas=100  total_nuevas=868  {'rol': 5, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.73inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.15inst/s]                                                                [pasada1-rol] 18/100  nuevas=100  total_nuevas=968  {'rol': 6, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-rol:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-rol:  96%|█████████▌| 96/100 [00:20<00:00,  4.68inst/s]pasada1-rol: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                [pasada1-rol] 12/100  nuevas=100  total_nuevas=1068  {'rol': 7, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.61inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.11inst/s]                                                                       [pasada1-estrategia] 10/100  nuevas=100  total_nuevas=1168  {'rol': 1, 'estrategia': 0, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.65inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                       [pasada1-estrategia] 14/100  nuevas=100  total_nuevas=1268  {'rol': 1, 'estrategia': 1, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                       [pasada1-estrategia] 11/100  nuevas=100  total_nuevas=1368  {'rol': 1, 'estrategia': 3, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                       [pasada1-estrategia] 14/100  nuevas=100  total_nuevas=1468  {'rol': 1, 'estrategia': 4, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                       [pasada1-estrategia] 13/100  nuevas=100  total_nuevas=1568  {'rol': 1, 'estrategia': 5, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.65inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                       [pasada1-estrategia] 14/100  nuevas=100  total_nuevas=1668  {'rol': 1, 'estrategia': 6, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estrategia:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estrategia:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-estrategia: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                       [pasada1-estrategia] 15/100  nuevas=100  total_nuevas=1768  {'rol': 1, 'estrategia': 7, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                    [pasada1-formato] 8/100  nuevas=100  total_nuevas=1868  {'rol': 1, 'estrategia': 2, 'formato': 1, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                    [pasada1-formato] 10/100  nuevas=100  total_nuevas=1968  {'rol': 1, 'estrategia': 2, 'formato': 2, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                    [pasada1-formato] 16/100  nuevas=100  total_nuevas=2068  {'rol': 1, 'estrategia': 2, 'formato': 3, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                    [pasada1-formato] 14/100  nuevas=100  total_nuevas=2168  {'rol': 1, 'estrategia': 2, 'formato': 4, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.64inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                    [pasada1-formato] 8/100  nuevas=100  total_nuevas=2268  {'rol': 1, 'estrategia': 2, 'formato': 5, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.60inst/s]pasada1-formato: 100%|██████████| 100/100 [00:40<00:00,  2.11inst/s]                                                                    [pasada1-formato] 10/100  nuevas=100  total_nuevas=2368  {'rol': 1, 'estrategia': 2, 'formato': 6, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-formato:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-formato:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-formato: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                    [pasada1-formato] 12/100  nuevas=100  total_nuevas=2468  {'rol': 1, 'estrategia': 2, 'formato': 7, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.62inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.11inst/s]                                                                   [pasada1-estilo] 18/100  nuevas=100  total_nuevas=2568  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 0, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.65inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                   [pasada1-estilo] 10/100  nuevas=100  total_nuevas=2668  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 1, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-estilo] 15/100  nuevas=100  total_nuevas=2768  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 2, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.68inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-estilo] 16/100  nuevas=100  total_nuevas=2868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 3, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.61inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:40<00:00,  2.11inst/s]                                                                   [pasada1-estilo] 16/100  nuevas=100  total_nuevas=2968  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 4, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.63inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                   [pasada1-estilo] 15/100  nuevas=100  total_nuevas=3068  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 5, 'cierre': 3, 'temperatura': 0.0}
+pasada1-estilo:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-estilo:  96%|█████████▌| 96/100 [00:20<00:00,  4.69inst/s]pasada1-estilo: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                   [pasada1-estilo] 16/100  nuevas=100  total_nuevas=3168  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 6, 'cierre': 3, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.67inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-cierre] 8/100  nuevas=100  total_nuevas=3268  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 0, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.68inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.14inst/s]                                                                   [pasada1-cierre] 10/100  nuevas=100  total_nuevas=3368  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 1, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.66inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-cierre] 8/100  nuevas=100  total_nuevas=3468  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 2, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.70inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.15inst/s]                                                                   [pasada1-cierre] 11/100  nuevas=100  total_nuevas=3568  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 4, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.62inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.12inst/s]                                                                   [pasada1-cierre] 11/100  nuevas=100  total_nuevas=3668  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 5, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.67inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-cierre] 6/100  nuevas=100  total_nuevas=3768  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 6, 'temperatura': 0.0}
+pasada1-cierre:   0%|          | 0/100 [00:00<?, ?inst/s]pasada1-cierre:  96%|█████████▌| 96/100 [00:20<00:00,  4.67inst/s]pasada1-cierre: 100%|██████████| 100/100 [00:39<00:00,  2.13inst/s]                                                                   [pasada1-cierre] 9/100  nuevas=100  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 7, 'temperatura': 0.0}
+[pasada2-rol] 11/100  nuevas=0  total_nuevas=3868  {'rol': 0, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 10/100  nuevas=0  total_nuevas=3868  {'rol': 2, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 17/100  nuevas=0  total_nuevas=3868  {'rol': 3, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 15/100  nuevas=0  total_nuevas=3868  {'rol': 4, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 11/100  nuevas=0  total_nuevas=3868  {'rol': 5, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 18/100  nuevas=0  total_nuevas=3868  {'rol': 6, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-rol] 12/100  nuevas=0  total_nuevas=3868  {'rol': 7, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 10/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 0, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 14/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 1, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 11/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 3, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 14/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 4, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 13/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 5, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 14/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 6, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estrategia] 15/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 7, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 8/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 1, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 10/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 2, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 16/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 3, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 14/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 4, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 8/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 5, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 10/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 6, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-formato] 12/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 7, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 18/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 0, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 10/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 1, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 15/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 2, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 16/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 3, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 16/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 4, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 15/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 5, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-estilo] 16/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 6, 'cierre': 3, 'temperatura': 0.0}
+[pasada2-cierre] 8/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 0, 'temperatura': 0.0}
+[pasada2-cierre] 10/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 1, 'temperatura': 0.0}
+[pasada2-cierre] 8/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 2, 'temperatura': 0.0}
+[pasada2-cierre] 11/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 4, 'temperatura': 0.0}
+[pasada2-cierre] 11/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 5, 'temperatura': 0.0}
+[pasada2-cierre] 6/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 6, 'temperatura': 0.0}
+[pasada2-cierre] 9/100  nuevas=0  total_nuevas=3868  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 7, 'temperatura': 0.0}
+validacion:   0%|          | 0/87 [00:00<?, ?inst/s]validacion:  99%|█████████▉| 86/87 [00:22<00:00,  3.87inst/s]validacion: 100%|██████████| 87/87 [00:33<00:00,  2.29inst/s]                                                             [validacion] 12/87  nuevas=87  total_nuevas=3955  {'rol': 4, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+validacion:   0%|          | 0/87 [00:00<?, ?inst/s]validacion:  99%|█████████▉| 86/87 [00:22<00:00,  3.90inst/s]validacion: 100%|██████████| 87/87 [00:33<00:00,  2.28inst/s]                                                             [validacion] 22/87  nuevas=87  total_nuevas=4042  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.0}
+temperatura:   0%|          | 0/100 [00:00<?, ?inst/s]temperatura:  96%|█████████▌| 96/100 [00:22<00:00,  4.25inst/s]temperatura: 100%|██████████| 100/100 [00:41<00:00,  2.03inst/s]                                                                [temperatura] 16/100  nuevas=100  total_nuevas=4142  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.3}
+temperatura:   0%|          | 0/100 [00:00<?, ?inst/s]temperatura:  96%|█████████▌| 96/100 [00:22<00:00,  4.32inst/s]temperatura: 100%|██████████| 100/100 [00:41<00:00,  2.04inst/s]                                                                [temperatura] 18/100  nuevas=100  total_nuevas=4242  {'rol': 1, 'estrategia': 2, 'formato': 0, 'estilo': 7, 'cierre': 3, 'temperatura': 0.7}
+{
+ "modelo": "Qwen/Qwen3-1.7B",
+ "semilla": 1,
+ "presupuesto": 12000,
+ "agotado": false,
+ "instancias_busqueda": 100,
+ "instancias_validacion": 87,
+ "finalistas_entrega1_busqueda": {
+  "successive_halving": 15,
+  "backtracking": 13,
+  "coordenadas": 6,
+  "aleatoria": 10
+ },
+ "elegida": {
+  "rol": 1,
+  "estrategia": 2,
+  "formato": 0,
+  "estilo": 7,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "aciertos_busqueda_elegida": 18,
+ "aciertos_validacion_entrega1": 12,
+ "aciertos_validacion_elegida": 22,
+ "aciertos_busqueda_por_temperatura": {
+  "0.3": 16,
+  "0.7": 18
+ },
+ "consultas_nuevas": 4242,
+ "consultas_reusadas": 3732,
+ "segundos_gpu": 1695.7,
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "vram_maxima_gb": 22.39
+}

@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\input{preambulo.tex}
+\encabezado{Informe técnico}
+
+\begin{document}
+\portada{Informe técnico}{Configuración óptima de \emph{prompts} bajo presupuesto de consultas}
+
+\begin{abstract}
+\noindent Estudiamos cómo elegir la mejor combinación de instrucciones para
+un modelo de lenguaje. En la \textbf{Parte~1} suponemos que se conoce qué
+reglas satisface cada opción: construimos el modelo, demostramos que el
+problema es NP-difícil (reducción desde 3-SAT), deducimos la función de
+eficiencia $O(K^m\,n\,\rho)$ del \emph{backtracking} con poda y analizamos
+heurísticas con y sin garantía. En la \textbf{Parte~2} el modelo ya no se
+conoce y solo se puede consultar con ruido bajo un presupuesto $B$:
+formalizamos el problema de repartir consultas e identificar la mejor
+configuración, derivamos las cotas del reparto uniforme y de la eliminación
+sucesiva y las contrastamos con simulaciones. Todo resultado numérico del
+informe sale de un archivo que genera el código entregado. Las secciones de
+experimentos están escritas en primera persona: qué probamos, qué
+esperábamos, qué pasó y cuándo usaríamos cada algoritmo.
+\end{abstract}
+
+\section*{Guía de lectura}
+\addcontentsline{toc}{section}{Guía de lectura}
+
+\begin{itemize}
+  \item Cada sección abre con una caja \textbf{<<Síntesis>>}. Si solo se
+    leen las cajas, se tiene el resumen del proyecto.
+  \item Las cajas \textbf{<<Prueba y error>>} cuentan un experimento: qué
+    probamos, qué esperábamos y qué pasó de verdad.
+  \item Las cajas \textbf{<<Advertencia>>} marcan límites y malentendidos frecuentes.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{p{8.6cm}l}
+\toprule
+Lo que exige el enunciado & Dónde está\\
+\midrule
+Modelo común de opciones, reglas e instancias; tamaño de la entrada & Sección~\ref{sec:modelo}\\
+Validez de la cota del \emph{backtracking} & Lema~\ref{lema:cota}\\
+Número de nodos y $T(m,K,n,\rho)$ paso a paso & Sección~\ref{sec:T-backtracking}\\
+NP-dureza desde 3-SAT, las dos direcciones & Sección~\ref{sec:reduccion}\\
+Búsqueda por coordenadas: $T$ y garantía $1/2$ (Fisher et al.) & Sección~\ref{sec:coordenadas}\\
+Contraejemplo y su generalización & Sección~\ref{sec:contraejemplo}\\
+Nodos visitados frente al peor caso; tiempo contra $n$ & Sección~\ref{sec:exp1}\\
+Formalización con presupuesto y objetivo de identificación & Definición~\ref{def:parte2}\\
+Por qué la Parte~2 no se analiza con NP-dureza & Sección~\ref{sec:no-np}\\
+Cota de Hoeffding del reparto uniforme & Proposición~\ref{prop:uniforme}\\
+Rondas, factibilidad, consumo y Tabla 2.1 & Sección~\ref{sec:eliminacion}\\
+Comparación de cotas y comparación experimental & Secciones~\ref{sec:eliminacion} y~\ref{sec:exp2}\\
+Variantes: temperatura, UCB1, metaheurística & Secciones~\ref{sec:temp-parte1}, \ref{sec:temp-parte2}, \ref{sec:ucb1}, \ref{sec:metaheuristicas}\\
+Validación opcional con un modelo real & Sección~\ref{sec:real}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\input{informe/01_modelo.tex}
+\input{informe/02_parte1_teoria.tex}
+\input{informe/03_parte1_experimentos.tex}
+\input{informe/04_parte2_teoria.tex}
+\input{informe/05_parte2_experimentos.tex}
+\input{informe/06_modelo_real.tex}
+\input{informe/07_conclusiones.tex}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{auer} P.~Auer, N.~Cesa-Bianchi y P.~Fischer.
+  Finite-time analysis of the multiarmed bandit problem.
+  \emph{Machine Learning}, 47(2--3):235--256, 2002.
+\bibitem{bubeck} S.~Bubeck, R.~Munos y G.~Stoltz.
+  Pure exploration in finitely-armed and continuous-armed bandits.
+  \emph{Theoretical Computer Science}, 412(19):1832--1852, 2011.
+\bibitem{cook} S.~A.~Cook. The complexity of theorem-proving procedures.
+  \emph{Proc.\ 3rd ACM Symposium on Theory of Computing}, 151--158, 1971.
+\bibitem{fnw} M.~L.~Fisher, G.~L.~Nemhauser y L.~A.~Wolsey.
+  An analysis of approximations for maximizing submodular set functions---II.
+  \emph{Mathematical Programming Study}, 8:73--87, 1978.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded
+  random variables. \emph{Journal of the American Statistical Association},
+  58(301):13--30, 1963.
+\bibitem{karnin} Z.~Karnin, T.~Koren y O.~Somekh. Almost optimal exploration in
+  multi-armed bandits. \emph{Proc.\ 30th International Conference on Machine
+  Learning (ICML)}, PMLR 28(3):1238--1246, 2013.
+\bibitem{karp} R.~M.~Karp. Reducibility among combinatorial problems. En
+  \emph{Complexity of Computer Computations}, 85--103. Plenum Press, 1972.
+\bibitem{enunciado} Proyecto Semestral 2026-B, Subproyecto 1 (Proyecto
+  Oráculo). Análisis y Diseño de Algoritmos, Universidad de Caldas, 2026.
+\end{thebibliography}
+
+\input{informe/08_respuesta_evaluador.tex}
+
+\end{document}

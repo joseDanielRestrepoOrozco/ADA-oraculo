@@ -1,0 +1,121 @@
+\appendix
+\section{Cambios respecto a la primera entrega}
+\label{sec:respuesta}
+
+\begin{enunafrase}
+La primera entrega recibió 19 comentarios. Esta tabla dice, para cada uno,
+qué hicimos y dónde se puede comprobar.
+\end{enunafrase}
+
+Los comentarios marcados con \textbf{(bien)} fueron aprobatorios: ahí la
+tarea era no perder lo que ya estaba correcto.
+
+{\small
+\begin{longtable}{@{}r p{5.6cm} p{8.6cm}@{}}
+\toprule
+\# & Comentario del evaluador (resumido) & Qué hicimos y dónde verlo\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & La sección~1 mezclaba el modelo con el presupuesto real de búsqueda y no
+    construía el modelo común de reglas y opciones. &
+    La sección~\ref{sec:modelo} construye solo el modelo: categorías,
+    opciones, reglas, instancias, un ejemplo resuelto a mano y el tamaño de
+    la entrada. Presupuesto, GPU y ruido quedan fuera de las definiciones.\\
+2 & La Parte~2 era la validación de una configuración ya elegida; no
+    formalizaba el reparto de consultas ruidosas bajo presupuesto ni el
+    objetivo de identificación. &
+    Definición~\ref{def:parte2}: presupuesto $B$, consulta ruidosa,
+    probabilidad de identificar $c^*$ y arrepentimiento simple. La
+    sección~\ref{sec:no-np} explica por qué aquí se mide complejidad de
+    muestreo.\\
+3 & La reducción iba hacia una clase amplia de evaluadores, sin conectarla
+    con el modelo común de cobertura. &
+    La reducción de la sección~\ref{sec:reduccion} construye directamente una
+    instancia del modelo común: cada variable es una categoría con dos
+    opciones y cada cláusula es una regla y una instancia. Implementada en
+    \archivo{codigo/reduccion.py} y comprobada sobre \dato{sat-formulas}
+    fórmulas.\\
+4 & \textbf{(bien)} Las dos direcciones de la equivalencia se explican por
+    separado. &
+    Se conservan como dos demostraciones separadas dentro de la
+    proposición~\ref{prop:np}, apoyadas en el lema~\ref{lema:clausula}.\\
+5 & Faltaba desarrollar la representación del evaluador de destino con la
+    precisión del modelo común. &
+    Sección~\ref{sec:representacion}: cómo se guarda cada $S_o$ y cada $R_i$
+    y cuánto mide la entrada (definición~\ref{def:tamano}). La
+    sección~\ref{sec:reduccion} da el tamaño exacto de la instancia
+    construida.\\
+6 & Faltaban \texttt{heuristic\_test\_core.py} y
+    \texttt{heuristic\_test\_helpers.py}; la solución no se podía ejecutar. &
+    Eran los archivos del curso con otro nombre. Ahora \archivo{oraculo.py} y
+    \archivo{ayudas.py} están en la raíz, sin modificar, y nuestro código
+    (\archivo{codigo/}) no importa nada que no esté en la entrega.\\
+7 & \textbf{(bien)} Se distingue el costo en pares configuración-instancia de
+    la memoria de GPU. &
+    Se conserva y se amplía: sección~\ref{sec:real-presupuestos} (tres cosas
+    que no hay que confundir) y registro de consultas nuevas por evaluación.\\
+8 & \textbf{(bien)} El README permite seguir el flujo. &
+    \archivo{README.md} reescrito para la entrega nueva: instalar, probar,
+    reproducir y abrir los cuadernos.\\
+9 & El flujo dependía de módulos locales que no se recuperan con
+    \texttt{pip}. &
+    \archivo{requisitos.txt} trae lo que no usa GPU (tres paquetes). Lo de
+    GPU lo instala \archivo{codigo/preparar_colab.sh}. No queda ningún módulo
+    propio fuera del repositorio.\\
+10 & \textbf{(bien)} El manual identifica módulos, responsabilidades y
+    flujo. &
+    Manual técnico, secciones <<Contenido de la entrega>> y <<Arquitectura y
+    flujos>>, rehechas para el código nuevo.\\
+11 & El manual no daba una entrega autocontenida. &
+    Manual de usuario: cuatro tareas que se siguen con lo que hay en la
+    carpeta. Ningún módulo \emph{propio} se aporta por fuera. Lo único
+    externo es público y se baja solo en Colab: los pesos del modelo, los
+    verificadores de \texttt{open-instruct} y las librerías.\\
+12 & \textbf{(bien)} Se distinguen supuestos, límites y garantías. &
+    Manual técnico, sección <<Supuestos, límites y garantías>>; en este
+    informe, las cajas <<Advertencia>> y la sección~\ref{sec:real-limites}.\\
+13 & \textbf{(bien)} Informe consolidado y coherente con los artefactos. &
+    Ninguna cifra se escribe a mano: \archivo{codigo/tablas.py} las lee de
+    \archivo{evidencias/} y las pone en el texto.\\
+14 & \textbf{(bien)} \archivo{entrega.json} tiene el formato pedido. &
+    Se conserva el formato. El cuaderno 02 lo revisa campo por campo antes de
+    evaluar.\\
+15 & El cuaderno 02 se detenía por los módulos ausentes y usaba
+    \texttt{dividir()+validar()}: no evaluaba todas las instancias. &
+    El cuaderno 02 llama a \texttt{oraculo.evaluar} con \emph{todas} las
+    instancias del archivo indicado y se entrega ejecutado
+    (\dato{r-eval-n} instancias evaluadas). Cada archivo de instancias
+    usa su propio caché de respuestas.\\
+16 & El cuaderno 01 mostraba tablas históricas; no había un flujo de
+    búsqueda reproducible. &
+    El cuaderno 01 ejecuta la búsqueda completa
+    (\archivo{codigo/busqueda_real.py}) y la compara, evaluación por
+    evaluación, con el registro original. La ejecución que se entrega usó
+    el caché: relee las respuestas de la búsqueda (\texttt{nuevas=0}) y da 0
+    evaluaciones distintas. Sin el caché, el mismo cuaderno las vuelve a
+    generar en la GPU; ese camino es el que corrió la búsqueda original.\\
+17 & No estaban las salidas originales completas. &
+    \archivo{evidencias/real/}: una línea por evaluación
+    (\archivo{consultas.jsonl} para la campaña planificada y
+    \archivo{consultas_segundo_arranque.jsonl} para el segundo arranque), la
+    salida de consola de las dos corridas y los cachés con la respuesta
+    completa del modelo para cada par configuración-instancia.\\
+18 & Las trazas se resumían y omitían los textos. &
+    Los cachés guardan el texto completo de \dato{r-cache-total}
+    respuestas (búsqueda, robustez, validación y calificación). La
+    sección~6 del cuaderno 01 muestra fallos con su respuesta completa.\\
+19 & El cuaderno de búsqueda no conservaba una llamada ejecutada con el
+    núcleo real. &
+    Los dos cuadernos se entregan ejecutados en una GPU
+    \dato{r-gpu}, con el oráculo del curso presente y sus salidas guardadas.
+    Qué generó cada uno en la GPU: el 02, sus \dato{r-eval-n} respuestas,
+    en su primera ejecución (la que se entrega las relee del caché); el 01,
+    la validación de la sección~8, y en su primera ejecución las 600 de
+    robustez. Las dos primeras ejecuciones van en
+    \archivo{evidencias/real/}. La búsqueda
+    misma se generó desde consola con el mismo código; su salida está en
+    \archivo{corrida.log} y \archivo{corrida2.log}.\\
+\end{longtable}
+}

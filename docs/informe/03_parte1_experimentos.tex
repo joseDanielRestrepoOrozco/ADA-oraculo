@@ -1,0 +1,413 @@
+\section{Experimentos de la Parte 1: diseño y resultados}
+\label{sec:exp1}
+
+\begin{enunafrase}
+El tiempo medido crece como predice $T$ (lineal en $n$, exponencial en $m$);
+la poda ahorra mucho pero no quita el exponente; la búsqueda local casi
+siempre queda cerca del óptimo, salvo cuando la instancia tiene la forma de
+la trampa, y ahí ni las metaheurísticas la salvan cuando $m$ crece.
+\end{enunafrase}
+
+\paragraph{Metodología.} Todo sale de un solo comando,
+\texttt{python codigo/experimentos\_parte1.py} (cerca de un minuto en un
+portátil). Las instancias son sintéticas y llevan semilla fija; los tiempos
+son la mediana de 5 repeticiones. Cada número de esta sección se lee de
+\archivo{evidencias/sintetico/parte1/}. Al repetir el comando en otra
+máquina, los conteos (nodos, valores, aciertos) salen idénticos; los tiempos
+en milisegundos cambian, y con ellos las pendientes ajustadas en el segundo
+decimal. Lo comprobamos repitiendo todo en una copia limpia de la entrega.
+
+% ---------------------------------------------------------------------------
+\subsection{Contraste empírico de la función de eficiencia}
+
+Medimos el \emph{backtracking} sobre la familia del peor caso
+(sección~\ref{sec:T-backtracking}), donde la poda no corta nada, variando un
+parámetro a la vez.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/tiempo_vs_n.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/tiempo_vs_m.pdf}
+\end{minipage}
+\caption{Tiempo del \emph{backtracking} en el peor caso. Izquierda: contra
+$n$ (7 tamaños, $m=6$, $K=3$), ejes logarítmicos. Derecha: contra $m$ con
+$n=100$, eje vertical logarítmico. Las líneas son la predicción
+$c\cdot|\C|\cdot n$ con $c$ ajustado.}
+\label{fig:tiempo}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Contra $n$:} la teoría dice lineal. De $n=50$ a $n=3\,200$
+    el tiempo pasó de \dato{tiempo-n-min-ms}~ms a \dato{tiempo-n-max-ms}~ms y
+    la pendiente en escala log-log fue \dato{pendiente-n} (lineal sería 1).
+  \item \textbf{Contra $m$:} la teoría dice que cada categoría nueva
+    multiplica el tiempo por $K$. Medimos un factor de \dato{factor-m-k2}
+    por categoría con $K=2$ y de \dato{factor-m-k3} con $K=3$. Con $K=2$ y
+    $m=15$ el exacto ya tarda \dato{tiempo-m15-k2}~s para solo 100
+    instancias; cada cinco categorías más lo multiplican por 32.
+  \item En las 23 mediciones contra $m$ el número de nodos visitados fue
+    exactamente el de la ecuación~\eqref{eq:nodos} y nunca pasó de
+    $2|\C|$ (el programa lo verifica con una aserción).
+\end{itemize}
+
+\begin{pruebayerror}{el factor $\rho$ no apareció donde se esperaba}
+\textbf{Qué probamos.} Medir el tiempo de la fuerza bruta variando solo el
+número de reglas, de 64 a 65\,536.
+
+\textbf{Qué esperábamos.} Una recta: el análisis dice $O(\rho)$ por
+comparación de conjuntos.
+
+\textbf{Qué pasó.} Entre 64 y 1\,024 reglas el tiempo casi no cambió
+(pendiente \dato{pendiente-rho-baja}); solo desde 4\,096 se volvió casi
+lineal (pendiente \dato{pendiente-rho-alta}).
+
+\textbf{Qué aprendimos.} El computador no procesa los bits de uno en uno,
+sino en palabras de 64, y además cada operación de Python tiene un costo fijo
+que no depende de $\rho$. Para $\rho$ pequeño manda el costo fijo; el
+$O(\rho)$ es real pero solo se ve cuando los vectores son largos. La cota
+sigue siendo correcta (es una cota superior); lo que cambia es que, en los
+tamaños del proyecto ($\rho$ de decenas), $\rho$ en la práctica no pesa.
+\end{pruebayerror}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/tiempo_vs_rho.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/poda_vs_m.pdf}
+\end{minipage}
+\caption{Izquierda: tiempo de la fuerza bruta contra $\rho$. Derecha:
+fracción del árbol que visita el \emph{backtracking} en instancias
+aleatorias (media de 20 semillas por valor de $m$, $K=3$, $n=150$).}
+\label{fig:rho-poda}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Efecto de la poda}
+
+\begin{pruebayerror}{la primera familia de prueba favorecía a la poda}
+\textbf{Qué probamos primero.} Instancias aleatorias con 10 categorías de 3
+opciones y la probabilidad de cobertura por defecto.
+
+\textbf{Qué pasó.} La poda visitaba una fracción ínfima del árbol. Se veía
+excelente, hasta que revisamos el óptimo: en las 20 semillas el óptimo
+resolvía \emph{todas} las instancias. Con tantas opciones, juntas cubrían
+todas las reglas; la primera hoja buena alcanzaba el máximo posible y el
+resto se cortaba por una razón trivial.
+
+\textbf{Qué cambiamos.} Bajamos la probabilidad de cobertura al crecer $m$
+($0{,}6/m$), de modo que el óptimo se quede lejos de $n$ (en las
+\dato{poda-casos} instancias usadas, el mejor óptimo resuelve el
+\dato{poda-optimo-max} de las instancias). Así la poda tiene que ganarse el
+ahorro.
+\end{pruebayerror}
+
+Con la familia corregida (figura~\ref{fig:rho-poda}, derecha):
+\begin{itemize}
+  \item Con $m=5$ se visita el \dato{poda-m5} del árbol; con $m=10$, el
+    \dato{poda-m10}. La poda sirve más cuanto más grande es el árbol.
+  \item \textbf{Pero el exponente sigue ahí.} En números absolutos, los nodos
+    visitados pasaron de \dato{poda-nodos-m5} ($m=5$) a
+    \dato{poda-nodos-m10} ($m=10$): en promedio, un factor de
+    \dato{poda-factor-por-categoria} por cada categoría agregada entre esos
+    dos extremos, en lugar del factor 3 del peor caso. En esta familia la
+    poda frenó el crecimiento; no lo eliminó, y con otro generador el factor
+    puede ser otro. Es lo que cabe esperar de un problema NP-difícil.
+  \item \textbf{Ordenar los hijos por cota ayuda, casi siempre.} Con $m=10$
+    baja la visita a \dato{poda-m10-ordenando}. Redujo los nodos en
+    \dato{poda-ordenar-mejor} de \dato{poda-casos} instancias, pero los
+    \emph{aumentó} en \dato{poda-ordenar-peor}: un hijo con cota alta puede
+    no tener nada bueno debajo. La cota es una promesa, no un resultado.
+\end{itemize}
+
+\paragraph{Instancia base y variante con temperatura.} Sobre 50 instancias
+con $k=(4,3,3,2,2)$ y sus versiones con la sexta categoría
+(figura~\ref{fig:base}, izquierda):
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $|\C|$ & Árbol & Nodos (mediana) & Ordenando & Exacto / fuerza bruta\\
+\midrule
+Base & 144 & 269 & \dato{base-nodos} & \dato{base-nodos-ordenando} & \dato{base-ms-backtracking} / \dato{base-ms-fuerza-bruta} ms\\
+Con temperatura & 432 & 701 & \dato{temperatura-nodos} & \dato{temperatura-nodos-ordenando} & \dato{temperatura-ms-backtracking} / \dato{temperatura-ms-fuerza-bruta} ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El árbol crece $2{,}6$ veces y los nodos visitados solo
+\dato{temperatura-factor-nodos} veces: la poda absorbe casi todo el aumento.
+Creemos que la razón es que la temperatura quedó como \emph{última} categoría y con
+cinco categorías fijadas la cota ya es muy ajustada. En este tamaño, eso sí,
+todo tarda milisegundos: la diferencia entre el exacto y la fuerza bruta
+importa cuando $m$ crece, no en la instancia base.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/base_y_temperatura.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/reduccion_tiempo.pdf}
+\end{minipage}
+\caption{Izquierda: nodos visitados en la instancia base y con temperatura
+(50 semillas); las líneas punteadas son el árbol completo. Derecha: tiempo
+de construir la instancia de \textsc{Prompt-Dec} desde una fórmula 3-SAT.}
+\label{fig:base}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Verificación experimental de la reducción}
+
+\begin{itemize}
+  \item \textbf{Equivalencia.} Generamos \dato{sat-formulas} fórmulas
+    aleatorias (4 a 14 variables, 4,3 cláusulas por variable). Para cada una
+    decidimos la satisfacibilidad de dos formas: probando las $2^m$
+    asignaciones, y construyendo la instancia de \textsc{Prompt-Dec} y
+    preguntando si el óptimo resuelve las $n$ instancias. Coincidieron en
+    \dato{sat-coinciden} de \dato{sat-formulas}
+    (\dato{sat-satisfacibles} satisfacibles). No es una demostración (esa
+    está en la sección~\ref{sec:reduccion}), pero sí habría delatado un error
+    en la construcción.
+  \item \textbf{Tiempo de la construcción.} Hasta 1\,600 variables y 6\,880
+    cláusulas tarda \dato{sat-ms-1600}~ms. La pendiente log-log contra
+    $m\cdot n$ fue \dato{sat-pendiente}: en este rango crece \emph{menos}
+    que lineal. Una pendiente medida no demuestra una cota, pero tampoco la
+    contradice: crear los vectores de bits en cero es rapidísimo y lo que
+    domina aquí es recorrer los literales. (El código usa los $R_i$ como
+    vectores de bits, el caso $O(mn+n^2)$ de la
+    sección~\ref{sec:reduccion}; con estos tamaños ese término no se
+    nota.)
+  \item \textbf{Dónde poda menos.} En estas instancias el \emph{backtracking}
+    visitó en promedio el \dato{sat-arbol-si} del árbol cuando la fórmula era
+    satisfacible y el \dato{sat-arbol-no} cuando no lo era. Tiene sentido:
+    si no hay una configuración perfecta, no hay un hallazgo temprano que
+    permita cortar, y hay que descartar casi todo a mano.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{Comparación de las heurísticas con el óptimo}
+
+\paragraph{Caso con garantía ($|R_i|=1$).} En 500 instancias aleatorias de
+una regla por instancia, la pasada voraz nunca bajó de \dato{voraz-min} del
+óptimo y en promedio obtuvo \dato{voraz-media}
+(figura~\ref{fig:heuristicas}, izquierda). La garantía de $1/2$ se cumple
+siempre, como debe ser, pero queda muy lejos de lo que pasa en instancias
+al azar.
+
+\begin{pruebayerror}{búsqueda del caso límite $1/2$}
+\textbf{Qué probamos.} Como las instancias aleatorias nunca se acercaron a
+$1/2$, enumeramos \dato{voraz-pequenas} instancias diminutas (2 categorías
+por 2 opciones) buscando la peor para el voraz.
+
+\textbf{Qué pasó.} Apareció una con razón exactamente $1/2$. Tiene dos
+reglas y dos instancias, $R_1=\{r_1\}$ y $R_2=\{r_2\}$. En la primera
+categoría las opciones cubren $\{r_1\}$ y $\{r_2\}$; en la segunda,
+$\emptyset$ y $\{r_1\}$. Las dos opciones de la primera categoría empatan
+(cada una resuelve una instancia), el voraz toma la primera, y después la
+segunda categoría ya no aporta nada: resuelve 1. El óptimo toma la segunda
+opción en ambas y resuelve 2. (Las instancias con óptimo 0 no se cuentan:
+ahí la razón no está definida.)
+
+\textbf{Qué aprendimos.} El $1/2$ es alcanzable, pero hace falta una
+instancia construida a propósito (como la familia de la
+sección~\ref{sec:coordenadas}). La garantía describe el peor caso, no el
+caso típico.
+\end{pruebayerror}
+
+\paragraph{Caso general (varias reglas por instancia).} Sobre 300 instancias
+con la forma de la base y hasta 3 reglas por instancia
+(figura~\ref{fig:heuristicas}, derecha):
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Heurística & Encuentra el óptimo & Razón media & Peor razón & Evaluaciones\\
+\midrule
+Pasada voraz & \dato{multi-voraz-optima} & \dato{multi-voraz-media} & \dato{multi-voraz-min} & 14\\
+Coordenadas desde $(0,\dots,0)$ & \dato{multi-coord-optima} & \dato{multi-coord-media} & \dato{multi-coord-min} & \dato{multi-coord-evals}\\
+Coordenadas desde el voraz & \dato{multi-coordvoraz-optima} & \dato{multi-coordvoraz-media} & \dato{multi-coordvoraz-min} & 14 + \dato{multi-coordvoraz-evals}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item La búsqueda por coordenadas es claramente mejor que el voraz solo, y
+    cuesta unas 34 evaluaciones contra las 144 del exhaustivo.
+  \item Arrancar desde el voraz acierta un poco más seguido, pero
+    \textbf{no ahorra ni domina}. La búsqueda desde ahí gasta
+    \dato{multi-coordvoraz-evals} evaluaciones, y sumando las 14 del voraz
+    son \dato{multi-coordvoraz-evals-total}: más que las
+    \dato{multi-coord-evals} de arrancar desde cero. Además su peor caso
+    (\dato{multi-coordvoraz-min}) fue peor que el de arrancar desde cero
+    (\dato{multi-coord-min}). Un mejor punto de partida no garantiza un
+    mejor óptimo local.
+  \item Ninguna tiene garantía aquí. Que la peor razón observada sea
+    $0{,}6$ o $0{,}7$ habla de estas instancias aleatorias, no del peor caso.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/voraz_vs_optimo.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/coordenadas_vs_optimo.pdf}
+\end{minipage}
+\caption{Izquierda: razón voraz/óptimo con una regla por instancia (500
+instancias); la línea es la garantía de $1/2$. Derecha: razón de cada
+heurística frente al óptimo en el caso general, con las 300 instancias
+ordenadas de peor a mejor.}
+\label{fig:heuristicas}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Contraejemplo y metaheurísticas}
+
+\paragraph{Búsqueda local.} En el contraejemplo generalizado, la búsqueda
+por coordenadas desde $(0,\dots,0)$ terminó con valor 1 en \emph{todos} los
+casos, con $q$ de 2 a 1\,000 y $m$ de 2 a 8. La razón medida es exactamente
+$1/q$ y llega a $0{,}001$ (figura~\ref{fig:trampa}, izquierda).
+
+\paragraph{Escape del óptimo local con metaheurísticas.} Con 2\,000
+evaluaciones, $q=50$ y 20 semillas (figura~\ref{fig:trampa}, derecha):
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$m$ & 2 & 4 & 6 & 8 & 10 & 12 & 14\\
+Configuraciones ($2^m$) & 4 & 16 & 64 & 256 & 1\,024 & 4\,096 & 16\,384\\
+\midrule
+Recocido simulado & \dato{trampa-recocido-m2} & \dato{trampa-recocido-m4} & \dato{trampa-recocido-m6} & \dato{trampa-recocido-m8} & \dato{trampa-recocido-m10} & \dato{trampa-recocido-m12} & \dato{trampa-recocido-m14}\\
+Algoritmo genético & \dato{trampa-genetico-m2} & \dato{trampa-genetico-m4} & \dato{trampa-genetico-m6} & \dato{trampa-genetico-m8} & \dato{trampa-genetico-m10} & \dato{trampa-genetico-m12} & \dato{trampa-genetico-m14}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Salen casi siempre mientras el espacio es pequeño, y su tasa de éxito cae
+cuando $2^m$ supera el presupuesto: con 4\,096 configuraciones acertaron
+\dato{trampa-recocido-m12} y \dato{trampa-genetico-m12}; con 16\,384,
+\dato{trampa-recocido-m14} y \dato{trampa-genetico-m14}. No hay magia: en la
+meseta casi todas las configuraciones valen 0, así que ni la temperatura ni
+la selección tienen una señal que seguir, y encontrar el óptimo es encontrar
+una aguja. El cruce \emph{sí} puede armar el óptimo juntando dos padres que
+valen 0 (con $m=2$, de $(0,1)$ y $(1,0)$ sale $(1,1)$ una de cada cuatro
+veces), pero para eso necesita padres con muchas categorías ya en la opción
+buena, y en la meseta nada los favorece. El genético empezó a fallar antes
+(con 64 configuraciones ya acierta la mitad de las veces); no aislamos por
+qué.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/contraejemplo.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/contraejemplo_exito.pdf}
+\end{minipage}
+\caption{Izquierda: razón de la búsqueda local en el contraejemplo, sobre
+la recta $1/q$. Derecha: fracción de semillas en que cada metaheurística
+alcanza el óptimo de la trampa, según $m$.}
+\label{fig:trampa}
+\end{figure}
+
+\paragraph{Convergencia en una instancia grande.} Tomamos una instancia
+aleatoria con 8 categorías de 4 opciones ($65\,536$ configuraciones, óptimo
+\dato{conv-optimo}) y dimos 3\,000 evaluaciones a cada método, con 30
+semillas (figura~\ref{fig:convergencia}, izquierda). Repetimos lo mismo en
+la trampa con $m=10$ y $q=50$ (derecha). Este es otro experimento que el de
+la tabla anterior: allá eran 2\,000 evaluaciones y 20 semillas, y por eso
+los aciertos con $m=10$ no coinciden.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Método & Llega al óptimo & Mejor valor medio tras 100 evaluaciones\\
+\midrule
+Coordenadas con reinicios al azar & \dato{conv-reinicios} & \dato{conv-reinicios-a100}\\
+Recocido, $\tau_0=2$ & \dato{conv-recocido2} & \dato{conv-recocido2-a100}\\
+Recocido, $\tau_0=20$ & \dato{conv-recocido20} & \dato{conv-recocido20-a100}\\
+Algoritmo genético & \dato{conv-genetico} & \dato{conv-genetico-a100}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{pruebayerror}{aumento de la temperatura inicial del recocido}
+\textbf{Qué notamos.} Con $\tau_0=2$ el recocido casi nunca aceptaba
+empeorar: perder una instancia tiene probabilidad $e^{-1/2}\approx0{,}6$ al
+inicio, pero los vecinos malos suelen perder 10 o más instancias, y
+$e^{-10/2}$ es menos de 1\,\%. En la práctica era una búsqueda local con
+pasos al azar.
+
+\textbf{Qué probamos.} Subir a $\tau_0=20$ para que explorara de verdad.
+
+\textbf{Qué pasó.} En la instancia aleatoria no ganó nada (los dos llegan al
+óptimo en \dato{conv-recocido2}) y arrancó más lento: tras 100 evaluaciones
+iba en \dato{conv-recocido20-a100} contra \dato{conv-recocido2-a100}. En la
+trampa con $m=10$ sí ayudó un poco: \dato{convtrampa-recocido20} contra
+\dato{convtrampa-recocido2}.
+
+\textbf{Qué aprendimos.} La temperatura es un intercambio: explorar más
+cuesta evaluaciones. Solo paga cuando hay trampas, y eso no se sabe de
+antemano.
+\end{pruebayerror}
+
+Dos resultados que no esperábamos:
+\begin{itemize}
+  \item \textbf{El método más simple fue el mejor.} La búsqueda por
+    coordenadas con reinicios al azar llegó al óptimo en las 30 semillas, y
+    en la trampa con $m=10$ en \dato{convtrampa-reinicios}, igual o mejor que
+    las dos metaheurísticas (el genético: \dato{convtrampa-genetico}). Cada
+    reinicio es un punto de partida nuevo, que es justo lo que hace falta
+    cuando el problema son los óptimos locales.
+  \item \textbf{La trampa no es trampa para el exacto.} El
+    \emph{backtracking} resolvió la trampa de $m=10$ visitando
+    \dato{convtrampa-nodos-exacto} nodos de 2\,047. Quien conoce el modelo
+    ve en la cota que las $q$ instancias valiosas exigen todas las opciones
+    <<1>>; quien solo mira valores de configuraciones completas no tiene esa
+    pista. En la instancia aleatoria grande el exacto necesitó
+    \dato{conv-nodos-exacto} nodos: el mismo orden que las 3\,000
+    evaluaciones de las heurísticas, y con certeza de optimalidad.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/convergencia.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte1/convergencia_trampa.pdf}
+\end{minipage}
+\caption{Mejor valor encontrado (media de 30 semillas) contra evaluaciones.
+Izquierda: instancia aleatoria de 65\,536 configuraciones. Derecha: trampa
+con $m=10$ y $q=50$.}
+\label{fig:convergencia}
+\end{figure}
+
+\subsection{Recomendación de uso para la Parte 1}
+
+\begin{center}
+\small
+\begin{tabular}{p{4.3cm}p{4.2cm}p{6.2cm}}
+\toprule
+Si mi situación es\dots & Usaría\dots & Porque\dots\\
+\midrule
+Pocas categorías (hasta unas 15 binarias o 10 ternarias) &
+\emph{Backtracking} con poda, ordenando hijos &
+Da el óptimo con certeza y, con los tamaños que medimos ($n$ hasta 150, $\rho=24$), en menos de un segundo; con 10 categorías la poda dejó por fuera más del 95\,\% del árbol.\\
+Muchas categorías y una sola regla por instancia &
+Pasada voraz y luego coordenadas &
+Hay garantía demostrada de $1/2$ y en la práctica quedó sobre $0{,}96$.\\
+Muchas categorías, varias reglas por instancia &
+Coordenadas con reinicios al azar &
+Fue lo más confiable que medimos y no tiene parámetros que afinar. Sin garantía.\\
+Sospecho instancias tipo trampa con $m$ grande &
+Ninguna heurística a ciegas; aprovechar la estructura (la cota) &
+Recocido y genético dejan de encontrar el óptimo cuando $2^m$ supera el presupuesto.\\
+\bottomrule
+\end{tabular}
+\end{center}

@@ -1,0 +1,428 @@
+\section{Experimentos de la Parte 2: diseño y resultados}
+\label{sec:exp2}
+
+\begin{enunafrase}
+Con el mismo presupuesto, eliminar por rondas identifica la mejor
+configuración mucho más seguido que repartir parejo, y UCB1 queda en el
+medio. Las cotas teóricas son correctas pero, para la instancia base, no
+dicen nada hasta presupuestos varias veces mayores que el del exhaustivo
+(desde \dato{cota-unif-b1} consultas la del reparto uniforme).
+\end{enunafrase}
+
+\paragraph{Metodología.} Un solo comando,
+\texttt{python codigo/experimentos\_parte2.py} (unos 10 minutos con 6
+procesos). La instancia es la base con semilla 0 y ruido
+$\varepsilon=\delta=0{,}05$: la mejor configuración es única, con
+$p_{c^*}=\dato{p2-pmejor}$, y la segunda está a solo
+$\Delta_{\min}=\dato{p2-brecha}$. Cada punto es el promedio de 200
+repeticiones con semillas distintas (100 en la variante con temperatura); las
+barras de las figuras son $\pm$ un error estándar. Los datos están en
+\archivo{evidencias/sintetico/parte2/}.
+
+% ---------------------------------------------------------------------------
+\subsection{Comparación exigida: tres estrategias de reparto con el mismo presupuesto}
+
+\begin{center}
+\small
+\input{tablas/comparacion_base.tex}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/comparacion_base_prob_identificar.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/comparacion_base_arrepentimiento.pdf}
+\end{minipage}
+\caption{Instancia base, 200 repeticiones por punto. Izquierda: frecuencia
+con que cada algoritmo identifica $c^*$. Derecha: arrepentimiento simple
+medio. Los rombos son la eliminación sucesiva del enunciado con $n_0=1$ (976
+consultas) y $n_0=2$ (1\,952). La línea vertical marca
+$B=\dato{p2-umbral-sh}$ (ver el recuadro de más abajo).}
+\label{fig:comparacion}
+\end{figure}
+
+\begin{ojo}
+\textbf{Mismo tope no es mismo gasto.} $B$ es lo máximo que cada algoritmo
+puede gastar. UCB1 lo gasta todo. El uniforme gasta $\lfloor B/144\rfloor$
+por configuración y deja el resto. \emph{Sequential Halving} redondea hacia
+abajo en cada ronda.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Tope $B$ & Uniforme & \emph{Seq.\ Halving} & UCB1\\
+\midrule
+144 & \dato{p2-usadas-unif-144} & \dato{p2-usadas-sh-144} & \dato{p2-usadas-ucb-144}\\
+976 & \dato{p2-usadas-unif-976} & \dato{p2-usadas-sh-976} & \dato{p2-usadas-ucb-976}\\
+4\,032 & \dato{p2-usadas-unif-4032} & \dato{p2-usadas-sh-4032} & \dato{p2-usadas-ucb-4032}\\
+21\,600 & \dato{p2-usadas-unif-21600} & \dato{p2-usadas-sh-21600} & \dato{p2-usadas-ucb-21600}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Para identificación y arrepentimiento simple la comparación es justa: quien
+no usa parte de su tope carga con esa pérdida. Para el arrepentimiento
+\emph{acumulado} no lo es sin más, y por eso allá
+(sección~\ref{sec:ucb-acumulado}) lo damos también por consulta hecha.
+\end{ojo}
+
+Lo que leo en la tabla y en la figura~\ref{fig:comparacion}:
+\begin{itemize}
+  \item \textbf{Entre los tres de la tabla, \emph{Sequential Halving} gana
+    en todos los presupuestos.} Con tantas consultas como el exhaustivo
+    ($B=21\,600$) acierta el \dato{p2-id-sh-21600}; el reparto uniforme, con
+    esas mismas consultas, el \dato{p2-id-unif-21600}. Gastar lo mismo que
+    el exhaustivo \emph{no es} hacer el exhaustivo: el uniforme sortea 150
+    instancias con reemplazo para cada configuración (en promedio ve unas 95
+    distintas) y además queda el ruido de generación. Con la segunda tan
+    cerca, no alcanza.
+  \item \textbf{UCB1 queda en el medio:} mejor que el uniforme desde
+    $B\approx1\,000$, por debajo de \emph{Sequential Halving} siempre.
+  \item \textbf{Con 976 consultas nadie identifica bien.} La eliminación
+    sucesiva del enunciado (su Tabla~2.1, aquí en la
+    sección~\ref{sec:eliminacion}) acierta el \dato{p2-id-elim-976} de las
+    veces. Pero su arrepentimiento medio es \dato{p2-arr-elim-976}: en
+    promedio entrega una configuración 4 puntos porcentuales por debajo de
+    la mejor (\dato{p2-arr-falla-elim-976} si se miran solo las veces que
+    falla). Gastar 22 veces menos que el exhaustivo se paga en certeza, no
+    tanto en calidad.
+  \item \textbf{Identificar y acercarse son cosas distintas.} A $B=4\,032$
+    \emph{Sequential Halving} identifica $c^*$ menos de la mitad de las
+    veces (\dato{p2-id-sh-4032}) y aun así su arrepentimiento es
+    \dato{p2-arr-sh-4032}. Si lo que importa es entregar una configuración
+    buena, y no \emph{la} mejor, el presupuesto necesario es mucho menor.
+\end{itemize}
+
+\begin{pruebayerror}{un presupuesto insuficiente para repartir}
+\textbf{Qué probamos.} \emph{Sequential Halving} con presupuestos pequeños
+($B=144$, 288, 576).
+
+\textbf{Qué esperábamos.} Que fuera malo, pero parecido al uniforme.
+
+\textbf{Qué pasó.} Dos cosas raras. Con $B=144$ gastó solo
+\dato{p2-usadas-sh-144} consultas. Y aun así le ganó al uniforme
+(\dato{p2-id-sh-144} contra \dato{p2-id-unif-144}).
+
+\textbf{Por qué.} El algoritmo reparte $B$ entre 8 rondas y, en cada ronda,
+entre las sobrevivientes, redondeando hacia abajo. Con
+$B<144\cdot8=\dato{p2-umbral-sh}$ a cada configuración le tocan \emph{cero}
+consultas en la primera ronda: la mitad se descarta al azar y ese pedazo de
+presupuesto no se usa. En las rondas siguientes ya hay menos candidatas y sí
+alcanza para consultarlas. El uniforme, en cambio, con una consulta por
+configuración elige entre las muchas que sacaron <<1>>, casi a la suerte.
+
+\textbf{Qué aprendimos.} Por debajo de $|\C|\lceil\log_2|\C|\rceil$
+consultas, \emph{Sequential Halving} funciona, pero desperdicia parte del
+presupuesto y su primera ronda es una lotería. Si el presupuesto alcanza
+justo para la eliminación sucesiva del enunciado (976 consultas con $n_0=1$,
+1\,952 con $n_0=2$), conviene esta: gasta $n_0\cdot2^r$ por configuración y
+aprovecha todo. Con 976 acierta el \dato{p2-id-elim-976}, contra el
+\dato{p2-id-sh-976} de \emph{Sequential Halving} con ese mismo tope; con
+1\,952, el \dato{p2-id-elim-1952} contra el \dato{p2-id-sh-1952}. Con menos
+de 976 la eliminación del enunciado no cabe, y ahí \emph{Sequential Halving},
+aun desperdiciando, fue mejor que el uniforme.
+\end{pruebayerror}
+
+% ---------------------------------------------------------------------------
+\subsection{Resultados observados frente a las cotas teóricas}
+
+\begin{pruebayerror}{las cotas teóricas no eran informativas}
+\textbf{Qué probamos.} Dibujar la cota de la
+proposición~\ref{prop:uniforme} y la del teorema~\ref{teo:sh} sobre la
+figura de la comparación.
+
+\textbf{Qué pasó.} Las dos valen 1 en \emph{todos} los presupuestos del
+experimento, hasta $B=21\,600$ (figura~\ref{fig:cotas}, izquierda). Una
+probabilidad de error <<menor o igual que 1>> no informa nada. Y para
+\emph{Sequential Halving} hay que distinguir dos casos: desde
+$B=\dato{p2-umbral-sh}$ el 1 es la cota del teorema, recortada; por debajo
+(144, 288, 576 y 976) el teorema ni siquiera aplica, porque la primera ronda
+no alcanza a consultar. Ahí el 1 solo dice <<no hay cota>>.
+
+\textbf{Por qué.} Con $\Delta_{\min}=\dato{p2-brecha}$ el término dominante
+de la cota uniforme es $e^{-s\cdot0{,}000324}$: hacen falta miles de
+consultas \emph{por configuración} para que baje. Calculamos desde dónde
+empiezan a decir algo:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Cota $<1$ desde & Cota $<0{,}05$ desde\\
+\midrule
+Reparto uniforme & $B=\dato{cota-unif-b1}$ & $B=\dato{cota-unif-b005}$\\
+\emph{Sequential Halving} & $B=\dato{cota-sh-b1}$ & $B=\dato{cota-sh-b005}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+La cota de \emph{Sequential Halving} solo queda por debajo de la uniforme
+desde $B\approx\dato{cota-cruce}$ (figura~\ref{fig:cotas}, derecha), tal como
+anticipaba la comparación de la sección~\ref{sec:eliminacion}: aquí
+$H_2=\dato{p2-h2}=2/\Delta_{\min}^2$ (el caso favorable), el exponente de
+\emph{Sequential Halving} es mejor por un factor $0{,}80$, pero su factor
+delantero de $3\log_2144\approx21{,}5$ tarda en amortizarse.
+
+\textbf{Qué aprendimos.} Las cotas y el experimento no se contradicen: las
+cotas son garantías de peor caso y lo observado siempre queda por debajo.
+Pero el \emph{orden} que sugieren las cotas a presupuestos moderados
+(uniforme mejor) es el contrario del que se observa
+(\emph{Sequential Halving} mejor). Para decidir qué algoritmo usar con
+presupuestos realistas, en este tamaño de problema, manda el experimento.
+\end{pruebayerror}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/comparacion_base_cotas.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/cotas_utiles_base.pdf}
+\end{minipage}
+\caption{Instancia base. Izquierda: probabilidad de error observada; las dos
+cotas teóricas son la línea horizontal en 1 (para \emph{Sequential Halving},
+por debajo de $B=\dato{p2-umbral-sh}$ el teorema no aplica). Derecha: las
+dos cotas para presupuestos de hasta $10^7$ consultas (sin simulación).}
+\label{fig:cotas}
+\end{figure}
+
+\paragraph{Instancia en la que las cotas son informativas.} Para comprobar que las
+cotas funcionan cuando las brechas son grandes, buscamos entre 500
+instancias pequeñas (18 configuraciones) la de mayor brecha:
+$\Delta_{\min}=\dato{facil-brecha}$ y $H_2=\dato{facil-h2}$. Ahí
+(figura~\ref{fig:facil}, izquierda):
+\begin{itemize}
+  \item Ninguno de los dos algoritmos cometió un solo error en 200
+    repeticiones desde $B=\dato{facil-sin-errores}$.
+  \item La cota uniforme baja de $0{,}05$ en $B=\dato{facil-cota-unif-b005}$
+    y la de \emph{Sequential Halving} en $B=\dato{facil-cota-sh-b005}$. Las
+    dos se cumplen, pero la segunda llega diez veces más tarde: con solo 18
+    configuraciones, el factor $8\log_2|\C|$ del exponente pesa más que lo
+    que se gana eliminando.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/cotas_utiles_facil.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/escenarios.pdf}
+\end{minipage}
+\caption{Izquierda: instancia fácil; error observado (marcadores) y cotas
+(líneas). La franja inferior marca los presupuestos con cero errores.
+Derecha: frecuencia de identificación con $B=4\,032$ en 30 instancias
+distintas, ordenadas por dificultad $H_2$; a la derecha, las que tienen
+empate en el primer lugar.}
+\label{fig:facil}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Escenarios de aplicación de cada algoritmo}
+
+\paragraph{Instancias de menor y mayor dificultad.} Repetimos la comparación
+con $B=\dato{esc-presupuesto}$ en \dato{esc-instancias} instancias base con
+semillas distintas (figura~\ref{fig:facil}, derecha). La frecuencia media de
+identificación fue \dato{esc-media-sh} para \emph{Sequential Halving},
+\dato{esc-media-ucb} para UCB1 y \dato{esc-media-unif} para el uniforme, y
+\emph{Sequential Halving} fue el que más identificó (solo o empatado) en
+\dato{esc-gana-sh} de las \dato{esc-instancias}. La dificultad $H_2$ ordena
+bien los resultados: a mayor $H_2$, peor le va a todos.
+
+Un detalle que no habíamos previsto: \dato{esc-empates} de las 30 instancias
+tienen \emph{empate} en el primer lugar. En esas las cotas que citamos no
+aplican (suponen una única óptima; con brecha 0, $H_2$ es infinito), aunque
+identificar <<alguna de las mejores>> es más fácil, no más difícil. La
+teoría con $c^*$ única no cubre ese caso; el arrepentimiento simple sí lo
+mide bien.
+
+\paragraph{Mayor nivel de ruido.} Con $B=4\,032$ y ruido creciente
+(figura~\ref{fig:ruido}, izquierda):
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$\varepsilon=\delta$ & 0 & 0,05 & 0,1 & 0,2 & 0,3\\
+\midrule
+\emph{Seq.\ Halving}: identifica & \dato{ruido-id-sh-00} & \dato{ruido-id-sh-005} & \dato{ruido-id-sh-01} & \dato{ruido-id-sh-02} & \dato{ruido-id-sh-03}\\
+UCB1: identifica & \dato{ruido-id-ucb-00} & \dato{ruido-id-ucb-005} & \dato{ruido-id-ucb-01} & \dato{ruido-id-ucb-02} & \dato{ruido-id-ucb-03}\\
+Uniforme: identifica & \dato{ruido-id-unif-00} & \dato{ruido-id-unif-005} & \dato{ruido-id-unif-01} & \dato{ruido-id-unif-02} & \dato{ruido-id-unif-03}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Aun sin ruido de generación nadie pasa del 57\,\%.} Con
+    $\varepsilon=\delta=0$ queda el ruido de sortear instancias: cada
+    consulta ve una sola de las 150.
+  \item El ruido hace dos daños a la vez: vuelve más variables las
+    respuestas y, por la ecuación~\eqref{eq:pc}, encoge las brechas por el
+    factor $1-\varepsilon-\delta$. Con $0{,}3$ las brechas quedan en el
+    40\,\% de su tamaño y la identificación se desploma en los tres.
+  \item \textbf{El arrepentimiento se mueve poco} (de
+    \dato{ruido-arr-sh-00} a \dato{ruido-arr-sh-03} para \emph{Sequential
+    Halving}). No es que el ruido no importe: como las brechas se encogen,
+    equivocarse cuesta menos en unidades de $p$. Por eso para comparar
+    niveles de ruido miramos la identificación.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/ruido.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/comparacion_temperatura_prob_identificar.pdf}
+\end{minipage}
+\caption{Izquierda: arrepentimiento simple con $B=4\,032$ según el nivel de
+ruido. Derecha: frecuencia de identificación en la variante con temperatura
+($|\C|=432$, 100 repeticiones).}
+\label{fig:ruido}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Variante con temperatura: $|\C|=432$}
+
+La instancia con la sexta categoría resultó tener \dato{p2t-optimos}
+configuraciones que resuelven las 150 instancias
+($p=\dato{p2t-pmejor}$), empatadas. Contamos como acierto elegir cualquiera
+de ellas (figura~\ref{fig:ruido}, derecha).
+
+\begin{center}
+\small
+\input{tablas/comparacion_temperatura.tex}
+\end{center}
+
+\begin{itemize}
+  \item La eliminación sucesiva con $n_0=1$ gasta 3\,344 consultas (el
+    5,2\,\% del exhaustivo, como se calculó en la
+    sección~\ref{sec:temp-parte2}) y acierta el \dato{p2t-id-elim-3344} de
+    las veces. Con ese mismo tope el uniforme acierta el
+    \dato{p2t-id-unif-3344} y UCB1 el \dato{p2t-id-ucb-3344}.
+  \item \textbf{La ventaja de eliminar fue mayor que en la base.} Con el
+    triple de configuraciones hay muchas más malas que descartar barato. Es
+    compatible con la comparación de exponentes de la
+    sección~\ref{sec:eliminacion}, pero no la confirma: aquí también cambió
+    la estructura de brechas (hay \dato{p2t-optimos} óptimas), y no
+    separamos los dos efectos.
+  \item \textbf{Las cotas, en cambio, aquí no aplican:} suponen una única
+    óptima y hay \dato{p2t-optimos}. Otra vez, la teoría con $c^*$ única se
+    queda corta frente a un caso que en la práctica es el más fácil.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{UCB1: costo de cómputo y distribución de consultas}
+
+\begin{pruebayerror}{el factor $|\C|$ de UCB1 no se observaba}
+\textbf{Qué probamos.} Medir el tiempo de UCB1 con 144 y 432
+configuraciones para confirmar el costo $O(B\cdot|\C|)$.
+
+\textbf{Qué pasó.} Triplicar las configuraciones casi no cambió el tiempo.
+El ajuste contra $B\cdot|\C|$ era malo.
+
+\textbf{Por qué.} Recalcular 144 o 432 índices con operaciones vectoriales
+toma menos que el costo fijo de dar un paso (sortear la instancia, anotar la
+respuesta).
+
+\textbf{Qué cambiamos.} Medimos con espacios de 144 a 65\,536
+configuraciones, siempre con 5\,000 pasos adaptativos
+(figura~\ref{fig:ucb}, izquierda). El tiempo pasó de \dato{ucb-seg-144}~s a
+\dato{ucb-seg-65536}~s y se ajusta a una recta en $|\C|$: cada paso cuesta
+unos \dato{ucb-micro-fijo}~$\mu$s fijos más \dato{ucb-nano-por-config}~ns por
+configuración. El término $B\cdot|\C|$ existe, pero solo manda cuando
+$|\C|$ pasa de unas \dato{ucb-cruce} configuraciones.
+
+\textbf{Con qué cuidado leerlo.} El cronómetro incluye la consulta inicial
+a cada configuración, así que la pendiente mezcla dos cosas: esa primera
+consulta y el recálculo de los índices. Y son tiempos de reloj, que cambian
+con la máquina. El cruce es un orden de magnitud, no una medida fina.
+\end{pruebayerror}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/ucb1_costo_tam.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{parte2/ucb1_reparto.pdf}
+\end{minipage}
+\caption{Izquierda: tiempo de UCB1 con 5\,000 pasos adaptativos según
+$|\C|$, y ajuste $a+b|\C|$. Derecha: consultas que UCB1 le dedicó a cada
+configuración de la instancia base con $B=16\,128$, contra su probabilidad
+real de éxito.}
+\label{fig:ucb}
+\end{figure}
+
+\paragraph{Distribución de las consultas.} Con $B=16\,128$ (112 por
+configuración si se repartiera parejo), UCB1 le dedicó
+\dato{ucb-reparto-optimo} consultas a la mejor y una mediana de
+\dato{ucb-reparto-mediana} a las demás (figura~\ref{fig:ucb}, derecha).
+Concentra, pero poco: a las malas todavía les da decenas de consultas. Y en
+esa corrida recomendó la segunda ($p=\dato{ucb-reparto-p-elegida}$), que
+había recibido \dato{ucb-reparto-elegida}.
+
+\begin{pruebayerror}{UCB1 tampoco fue mejor en arrepentimiento acumulado}
+\label{sec:ucb-acumulado}
+\textbf{Qué esperábamos.} Que UCB1 perdiera en identificación pero ganara
+en arrepentimiento acumulado, que es lo que su teorema acota.
+
+\textbf{Qué pasó.} El arrepentimiento acumulado suma, consulta por consulta,
+cuánto peor que la mejor era la configuración consultada. Como no todos
+gastan lo mismo, lo damos de dos formas: el total y el promedio por consulta
+hecha.
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Acumulado total} & \multicolumn{3}{c}{Por consulta hecha}\\
+Tope $B$ & Uniforme & \emph{Seq.\ Halving} & UCB1 & Uniforme & \emph{Seq.\ Halving} & UCB1\\
+\midrule
+976 & \dato{acum-unif-976} & \dato{acum-sh-976} & \dato{acum-ucb-976} & \dato{acum-pc-unif-976} & \dato{acum-pc-sh-976} & \dato{acum-pc-ucb-976}\\
+4\,032 & \dato{acum-unif-4032} & \dato{acum-sh-4032} & \dato{acum-ucb-4032} & \dato{acum-pc-unif-4032} & \dato{acum-pc-sh-4032} & \dato{acum-pc-ucb-4032}\\
+16\,128 & \dato{acum-unif-16128} & \dato{acum-sh-16128} & \dato{acum-ucb-16128} & \dato{acum-pc-unif-16128} & \dato{acum-pc-sh-16128} & \dato{acum-pc-ucb-16128}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Sequential Halving} tuvo el menor acumulado de las dos formas y en
+los tres topes. Con 976 parte de su ventaja en el total viene de que gastó
+menos (\dato{p2-usadas-sh-976} consultas); por consulta hecha sigue
+adelante. UCB1 queda por delante del uniforme por consulta, pero con 976 su
+total es mayor porque es el único que gasta el tope completo.
+
+\textbf{Por qué.} La garantía de UCB1 acota el arrepentimiento acumulado y
+solo empieza a informar cuando cada configuración mala se ha consultado del
+orden de $(\ln B)/\Delta_c^2$ veces; con una brecha de $0{,}018$ son decenas
+de miles. Lo que observamos va en esa línea: con 112 consultas por
+configuración UCB1 todavía reparte casi parejo (mediana de
+\dato{ucb-reparto-mediana} consultas por configuración). \emph{Sequential
+Halving}, en cambio, a mitad del presupuesto ya dejó de consultar a las
+malas.
+
+\textbf{Qué aprendimos.} Que un algoritmo tenga una garantía sobre cierta
+medida no implica que sea el mejor en esa medida con el presupuesto que uno
+tiene. La garantía de UCB1 describe presupuestos mucho mayores.
+\end{pruebayerror}
+
+\subsection{Recomendación de uso para la Parte 2}
+
+\begin{center}
+\small
+\begin{tabular}{p{4.6cm}p{3.9cm}p{6.2cm}}
+\toprule
+Si mi situación es\dots & Usaría\dots & Porque\dots\\
+\midrule
+Presupuesto corto, que alcanza justo para la eliminación del enunciado (976 con $n_0=1$ o 1\,952 con $n_0=2$ en la base) &
+Eliminación sucesiva &
+Usa todo lo que gasta: con 976 consultas ya deja un arrepentimiento de \dato{p2-arr-elim-976} y le ganó a \emph{Sequential Halving} con ese tope.\\
+Cualquier otro presupuesto fijo &
+\emph{Sequential Halving} &
+Entre los tres de la tabla fue el mejor en identificación y arrepentimiento simple en todos los presupuestos, y el que más identificó en \dato{esc-gana-sh} de \dato{esc-instancias} instancias. Por debajo de $|\C|\lceil\log_2|\C|\rceil$ desperdicia consultas, y aun así superó al uniforme.\\
+No sé cuánto presupuesto tendré (puedo parar en cualquier momento) &
+UCB1 &
+No necesita conocer $B$ de antemano y, una vez consultó cada configuración ($B\ge|\C|$), siempre tiene una recomendación; a cambio identifica peor y su cómputo crece con $|\C|$.\\
+Quiero una línea base o paralelizar sin coordinación &
+Reparto uniforme &
+Es el más simple y todas las consultas se pueden lanzar a la vez; es el que peor aprovecha el presupuesto.\\
+Necesito \emph{certeza} de tener la mejor y las brechas son de centésimas &
+Ninguno con $B$ moderado &
+Hacen falta del orden de $1/\Delta^2$ consultas por configuración competitiva; mejor conformarse con <<una de las mejores>> y medir arrepentimiento.\\
+\bottomrule
+\end{tabular}
+\end{center}

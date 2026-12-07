@@ -1,0 +1,32 @@
+{
+ "modelo": "Qwen/Qwen3-1.7B",
+ "semilla": 1,
+ "presupuesto": 12000,
+ "agotado": false,
+ "instancias_busqueda": 100,
+ "instancias_validacion": 87,
+ "finalistas_entrega1_busqueda": {
+  "successive_halving": 15,
+  "backtracking": 13,
+  "coordenadas": 6,
+  "aleatoria": 10
+ },
+ "elegida": {
+  "rol": 1,
+  "estrategia": 2,
+  "formato": 0,
+  "estilo": 7,
+  "cierre": 3,
+  "temperatura": 0.0
+ },
+ "aciertos_busqueda_elegida": 18,
+ "aciertos_validacion_entrega1": 12,
+ "aciertos_validacion_elegida": 22,
+ "aciertos_busqueda_por_temperatura": {
+  "0.3": 16,
+  "0.7": 18
+ },
+ "consultas_nuevas": 0,
+ "consultas_reusadas": 7974,
+ "segundos_gpu": 0.0
+}

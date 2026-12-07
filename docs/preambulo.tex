@@ -1,0 +1,119 @@
+% Preámbulo común de los cuatro documentos del Proyecto Oráculo.
+% Formato: artículo sencillo, una columna, con encabezado institucional.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+% tectonic compila con XeTeX, que no pasa por inputenc. Las letras con tilde
+% salen bien porque coinciden con la codificación T1; estos dos signos no
+% (sin esto, el signo de apertura de interrogación sale como una libra).
+\usepackage{newunicodechar}
+\newunicodechar{¿}{\textquestiondown}
+\newunicodechar{¡}{\textexclamdown}
+\usepackage[letterpaper,margin=2.4cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figuras/}}
+
+% --- Datos de la entrega -------------------------------------------------
+\newcommand{\universidad}{Universidad de Caldas}
+\newcommand{\curso}{Análisis y Diseño de Algoritmos, 2026-B}
+\newcommand{\proyecto}{Proyecto Oráculo}
+\newcommand{\grupo}{Grupo G07}
+\newcommand{\autores}{%
+  Juan Diego Rendón Tabares (37632)\\
+  Jose Daniel Restrepo Orozco (36733)}
+
+% Portada compacta, igual en todos los documentos.
+\newcommand{\portada}[2]{% #1 título, #2 subtítulo
+  \begin{center}
+    {\small\scshape \universidad\\ \curso}\\[0.9em]
+    {\LARGE\bfseries #1}\\[0.4em]
+    {\large #2}\\[0.9em]
+    {\normalsize \autores}\\[0.5em]
+    {\small \grupo{} \,\textperiodcentered\, Manizales, noviembre de 2026}
+  \end{center}
+  \vspace{0.3em}\hrule\vspace{1em}}
+
+\newcommand{\encabezado}[1]{%
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small \proyecto{} \textperiodcentered{} #1}
+  \fancyhead[R]{\small \universidad}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}}
+
+% --- Algoritmos en español ----------------------------------------------
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicelse{\textbf{si no}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicprocedure{\textbf{procedimiento}}
+\algrenewcommand\algorithmicrepeat{\textbf{repetir}}
+\algrenewcommand\algorithmicuntil{\textbf{hasta que}}
+\algrenewcommand\algorithmicreturn{\textbf{devolver}}
+
+% --- Teoremas ------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}
+\newtheorem{proposicion}{Proposición}
+\newtheorem{lema}{Lema}
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}
+\newtheorem{ejemplo}{Ejemplo}
+\theoremstyle{remark}
+\newtheorem*{observacion}{Observación}
+
+% --- Cajas ---------------------------------------------------------------
+% "Síntesis": la idea de la sección antes de entrar en detalle.
+\newtcolorbox{enunafrase}{colback=black!4,colframe=black!55,boxrule=0.5pt,
+  arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Síntesis}}
+% "Prueba y error": qué probamos, qué esperábamos y qué pasó.
+\newtcolorbox{pruebayerror}[1]{colback=white,colframe=black!70,boxrule=0.6pt,
+  arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt,breakable,
+  fonttitle=\bfseries\small,title={Prueba y error: #1}}
+% "Advertencia": advertencias y límites.
+\newtcolorbox{ojo}{colback=black!2,colframe=black!40,boxrule=0.4pt,
+  arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,title={Advertencia}}
+
+% --- Código y comandos ---------------------------------------------------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  breaklines=true,frame=single,framerule=0.3pt,rulecolor=\color{black!40},
+  xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1}
+\newcommand{\archivo}[1]{\texttt{\detokenize{#1}}}
+% Los nombres de archivo no se parten: se deja estirar el renglón antes que salirse del margen.
+\emergencystretch=3em
+
+% --- Notación ------------------------------------------------------------
+\newcommand{\Acc}{\operatorname{Acc}}
+\newcommand{\UB}{\mathrm{UB}}
+\newcommand{\C}{\mathcal{C}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% Los números y tablas que salen de los experimentos (los escribe codigo/tablas.py).
+\IfFileExists{tablas/numeros.tex}{\input{tablas/numeros.tex}}{}

@@ -1,0 +1,873 @@
+\documentclass[11pt]{article}
+\input{preambulo.tex}
+
+\DeclareRobustCommand{\modulo}[1]{\archivo{#1}}
+\pdfstringdefDisableCommands{\def\modulo#1{\detokenize{#1}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{api}{%
+  \par\begingroup\footnotesize
+  \renewcommand{\arraystretch}{1.12}%
+  \begin{longtable}[l]{@{}L{.29\linewidth}L{.23\linewidth}L{.25\linewidth}L{.147\linewidth}@{}}
+  \toprule Función & Recibe & Devuelve & Tiempo \\ \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+}{\end{longtable}\par\endgroup}
+
+\newenvironment{tabla}{\par\smallskip\noindent\begingroup\small\ignorespaces}{%
+  \par\endgroup\smallskip}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.5ex \@plus -.6ex \@minus -.2ex}{.8ex \@plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.8ex \@plus -.4ex \@minus -.2ex}{.6ex \@plus .1ex}{\normalfont\large\bfseries}}
+\makeatother
+
+\begin{document}
+\encabezado{Manual técnico}
+\raggedbottom
+\setlength{\parskip}{.22em}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\tcbset{before skip=3pt,after skip=4pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\portada{Manual técnico}{Implementación, auditoría y reproducción}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\small
+
+\section{Contenido de la entrega}
+\begin{enunafrase}
+La entrega incluye el código, los archivos del curso y la evidencia para auditar la configuración final.
+\end{enunafrase}
+
+La entrega es autocontenida en cuanto al código del proyecto. Todos los
+módulos locales están en el repositorio. Los dos módulos que faltaban en
+la primera entrega se sustituyeron por \archivo{oraculo.py} y
+\archivo{ayudas.py}, los originales del curso, incluidos sin modificar
+en la raíz. También se incluyen los datos y el notebook del curso.
+
+En CPU se instalan los paquetes de \archivo{requisitos.txt}. En Colab,
+\archivo{codigo/preparar_colab.sh} instala los paquetes de GPU, descarga
+los recursos de spaCy y NLTK, y clona el verificador público
+\archivo{allenai/open-instruct} en \archivo{/content/open-instruct}.
+Hugging Face suministra los pesos del modelo y su tokenizador.
+La compilación de los PDF usa Tectonic, con Docker como alternativa.
+
+{\small
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{.40\linewidth}L{.425\linewidth}L{.12\linewidth}@{}}
+\toprule Ruta & Responsabilidad & Origen \\ \midrule
+\endhead
+\archivo{README.md} & Entrada a la entrega e instrucciones de ejecución. & Equipo \\
+\archivo{requisitos.txt} & Paquetes de Python para trabajar en CPU. & Equipo \\
+\archivo{entrega.json} & Grupo, semana y configuración para calificar. & Equipo \\
+\archivo{oraculo.py} & Genera, verifica y guarda las respuestas. & Curso \\
+\archivo{ayudas.py} & Carga el modelo y los datos, separa particiones y escribe la entrega. & Curso \\
+\archivo{datos_visibles.json} & Solicitudes, restricciones y particiones visibles. & Curso \\
+\archivo{proyecto_oraculo.ipynb} & Notebook de referencia del curso. & Curso \\
+\midrule
+\archivo{codigo/} & Algoritmos y scripts de ejecución. & Equipo \\
+\quad\archivo{modelo.py} & Máscaras de reglas y evaluación exacta. & Equipo \\
+\quad\archivo{instancias.py} & Familias sintéticas y variante con temperatura. & Equipo \\
+\quad\archivo{exacto.py} & Fuerza bruta y backtracking con poda. & Equipo \\
+\quad\archivo{reduccion.py} & Reducción de 3-SAT a Prompt-Dec. & Equipo \\
+\quad\archivo{heuristicas.py} & Coordenadas y pasada voraz. & Equipo \\
+\quad\archivo{metaheuristicas.py} & Recocido simulado y algoritmo genético. & Equipo \\
+\quad\archivo{ruidoso.py} & Simulador, asignación de consultas y cotas. & Equipo \\
+\quad\archivo{experimentos_parte1.py} & Experimentos sintéticos de la Parte~1. & Equipo \\
+\quad\archivo{experimentos_parte2.py} & Experimentos sintéticos de la Parte~2. & Equipo \\
+\quad\archivo{parte2_datos_reales.py} & Repite algoritmos de la Parte~2 sobre resultados medidos, en CPU. & Equipo \\
+\quad\archivo{tablas.py} & Pasa cifras y tablas de CSV y JSON a \LaTeX. & Equipo \\
+\quad\archivo{busqueda_real.py} & Campaña de búsqueda y registro de consultas. & Equipo \\
+\quad\archivo{preparar_colab.sh} & Instala las dependencias de los notebooks. & Equipo \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Pruebas, evidencias y documentos}
+\begin{enunafrase}
+Los CSV y JSON documentan las mediciones. El caché real guarda las respuestas completas.
+\end{enunafrase}
+
+{\small
+\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{.46\linewidth}L{.375\linewidth}L{.11\linewidth}@{}}
+\toprule Ruta & Responsabilidad & Origen \\ \midrule
+\endhead
+\archivo{pruebas/} & Pruebas de las Partes 1 y 2. & Equipo \\
+\quad\archivo{test_parte1.py} & Óptimo, poda, reducción y heurísticas. & Equipo \\
+\quad\archivo{test_parte2.py} & Simulador, presupuestos, rondas y cotas. & Equipo \\
+\archivo{notebooks/} & Ejecución con el oráculo del curso. & Equipo \\
+\quad\archivo{01_busqueda_y_resultados.ipynb} & Repite la campaña y escribe la entrega. & Equipo \\
+\quad\archivo{02_evaluacion_entrega.ipynb} & Evalúa la entrega sobre un archivo completo. & Equipo \\
+\midrule
+\archivo{evidencias/} & Salidas crudas de los experimentos. & Equipo \\
+\quad\archivo{sintetico/} & Evidencias sintéticas de las dos partes. & Equipo \\
+\qquad\archivo{parte1/}, \archivo{parte2/} & CSV y \archivo{resumen.json} por parte. & Equipo \\
+\quad\archivo{real/} & Campaña, repetición, robustez y evaluación. & Equipo \\
+\qquad\archivo{consultas.jsonl}, \archivo{resumen.json} & Registro y agregado de la campaña. & Equipo \\
+\qquad\archivo{consultas_segundo_arranque.jsonl}, \archivo{resumen_segundo_arranque.json} & Registro y agregado del segundo arranque. & Equipo \\
+\qquad\archivo{corrida.log}, \archivo{corrida2.log} & Salida de consola de las dos corridas originales. & Equipo \\
+\qquad\archivo{cache_oraculo.json} & Respuestas completas de la campaña. & Equipo \\
+\qquad\archivo{repeticion/} & Registro y resumen producidos por el notebook 01. & Equipo \\
+\qquad\archivo{robustez_lote.json} & Resumen de la comparación de lotes. & Equipo \\
+\qquad\archivo{decision_entrega.json} & Candidata, validación con lote 16, resultado de cada regla y configuración final. & Equipo \\
+\qquad\archivo{parte2_datos_reales.csv} & Comparación de la Parte~2 sobre las respuestas reales. & Equipo \\
+\qquad\archivo{cache_lote16.json} & Respuestas completas con lote 16. & Equipo \\
+\qquad\archivo{cuaderno01_primera_ejecucion.ipynb} & Primera ejecución del notebook 01: generó la robustez en la GPU y aplicó la regla original. & Equipo \\
+\qquad\archivo{cuaderno02_primera_ejecucion.ipynb} & Primera ejecución del notebook 02: generó en la GPU las respuestas de la calificación. & Equipo \\
+\qquad\archivo{evaluacion_entrega.json} & Resultado por instancia del notebook 02. & Equipo \\
+\qquad\archivo{cache_evaluacion.json} & Respuestas completas del notebook 02. & Equipo \\
+\quad\archivo{historico_mn5/} & Resúmenes de la primera entrega en MareNostrum 5. & Equipo \\
+\archivo{figuras/} & Gráficas PDF y PNG en \archivo{parte1/}, \archivo{parte2/} y \archivo{real/}. & Equipo \\
+\midrule
+\archivo{docs/} & Fuentes \LaTeX{} y documentos compilados. & Equipo \\
+\quad\archivo{informe_tecnico.tex} y \archivo{.pdf} & Demostraciones, experimentos y resultados. & Equipo \\
+\quad\archivo{manual_tecnico.tex} y \archivo{.pdf} & Referencia para mantener y auditar. & Equipo \\
+\quad\archivo{manual_usuario.tex} y \archivo{.pdf} & Instrucciones para ejecutar la entrega. & Equipo \\
+\quad\archivo{bitacora.tex} y \archivo{.pdf} & Registro del trabajo del proyecto. & Equipo \\
+\quad\archivo{preambulo.tex}, \archivo{compilar.sh} & Formato compartido y compilación. & Equipo \\
+\quad\archivo{informe/} & Secciones que incluye el informe. & Equipo \\
+\quad\archivo{tablas/} & Fragmentos \LaTeX{} que escribe \archivo{tablas.py}. & Equipo \\
+\quad\archivo{enunciado/} & \archivo{Proyecto-2026B.pdf} y su versión de texto. & Curso \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Arquitectura y flujos}
+\begin{enunafrase}
+Los experimentos sintéticos reciben máscaras de bits. La campaña real usa el catálogo del curso.
+\end{enunafrase}
+
+\begin{center}
+\begin{tikzpicture}[
+  caja/.style={draw=black!55,rounded corners=2pt,align=center,
+    inner sep=5pt,font=\small}, ruta/.style={-{Stealth[length=2mm]},draw=black!70},
+  datos/.style={ruta,dashed}]
+  \node[caja] (modelo) at (0,0) {\archivo{modelo.py}};
+  \node[caja] (inst) at (0,-1.25) {\archivo{instancias.py}};
+  \node[caja,text width=7.5cm] (alg) at (0,-2.65)
+    {\archivo{exacto.py}, \archivo{reduccion.py}, \archivo{heuristicas.py}\\
+     \archivo{metaheuristicas.py}, \archivo{ruidoso.py}};
+  \node[caja,text width=6.3cm] (exp) at (0,-4.05)
+    {\archivo{experimentos_parte1.py}\\\archivo{experimentos_parte2.py}};
+  \node[caja] (real) at (6.5,-1.25) {\archivo{busqueda_real.py}};
+  \node[caja,text width=3.8cm] (curso) at (6.5,-2.65)
+    {\archivo{oraculo.py}\\\archivo{ayudas.py}};
+  \draw[datos] (modelo) -- (inst);
+  \draw[datos] (inst) -- (alg);
+  \draw[datos] (alg) -- (exp);
+  \draw[ruta] (real) -- (curso);
+\end{tikzpicture}
+\end{center}
+
+Las flechas punteadas muestran el paso de datos. Los scripts importan
+los generadores y llaman a los algoritmos con objetos \archivo{Problema}.
+\archivo{reduccion.py} construye su propio \archivo{Problema} desde la fórmula.
+La flecha continua muestra los módulos que importa el punto de entrada real.
+
+\begin{center}
+\begin{tikzpicture}[
+  caja/.style={draw=black!55,rounded corners=2pt,align=center,
+    inner sep=4pt,font=\small,text height=1.6ex,text depth=.5ex},
+  ruta/.style={-{Stealth[length=1.8mm]},draw=black!70},
+  node distance=4mm]
+  \node[caja] (sc) {Scripts};
+  \node[caja,right=of sc] (csv) {CSV y JSON};
+  \node[caja,right=of csv] (fig) {Figuras};
+  \node[caja,right=of fig] (tab) {Tablas \LaTeX};
+  \node[caja,right=of tab] (pdf) {PDF};
+  \draw[ruta] (sc) -- (csv);
+  \draw[ruta] (csv) -- (fig);
+  \draw[ruta] (csv.north) to[bend left=22] (tab.north);
+  \draw[ruta] (fig.south) to[bend right=22] (pdf.south);
+  \draw[ruta] (tab) -- (pdf);
+  \node[caja,below=11mm of sc.west,anchor=west] (nb) {Notebook 01};
+  \node[caja,right=of nb] (ora) {Oráculo};
+  \node[caja,right=of ora] (reg) {Caché y \archivo{consultas.jsonl}};
+  \node[caja,right=of reg] (ent) {\archivo{entrega.json}};
+  \node[caja,right=of ent] (eva) {Notebook 02};
+  \draw[ruta] (nb) -- (ora);
+  \draw[ruta] (ora) -- (reg);
+  \draw[ruta] (reg) -- (ent);
+  \draw[ruta] (ent) -- (eva);
+\end{tikzpicture}
+\end{center}
+
+\subsection{\modulo{experimentos_parte1.py}}
+\begin{enunafrase}
+El script mide tiempos y poda, verifica la reducción y compara métodos de búsqueda.
+\end{enunafrase}
+
+No recibe argumentos. Escribe un CSV por experimento y \archivo{resumen.json}
+en \archivo{evidencias/sintetico/parte1/}, y las figuras en
+\archivo{figuras/parte1/}. Tarda cerca de un minuto.
+
+\subsection{\modulo{experimentos_parte2.py}}
+\begin{enunafrase}
+El script compara políticas de consulta sobre el simulador y calcula las cotas.
+\end{enunafrase}
+
+No recibe argumentos. Escribe sus CSV y \archivo{resumen.json} en
+\archivo{evidencias/sintetico/parte2/} y las figuras en
+\archivo{figuras/parte2/}. Reparte las repeticiones entre varios procesos y
+tarda entre 6 y 10 minutos según la máquina.
+
+\section{Modelo y generación de instancias}
+\begin{enunafrase}
+Un problema guarda qué reglas aporta cada opción y qué reglas exige cada
+instancia. Una configuración elige una opción por categoría.
+\end{enunafrase}
+
+\subsection{\modulo{modelo.py}}
+\begin{enunafrase}
+\archivo{Problema} representa cada conjunto de reglas como un entero de
+hasta $\rho$ bits. El bit $r$, contado desde cero, representa la regla $r$.
+\end{enunafrase}
+
+\archivo{cobertura[j][o]} guarda las reglas de la opción $o$ de la categoría
+$j$. \archivo{exigencias[i]} guarda las de la instancia $i$.
+Sean $m$ las categorías, $k_j$ las opciones de la categoría $j$,
+$K=\max_j k_j$, $W=\sum_j k_j$, $A=|\C|=\prod_j k_j$ y $n$ las instancias.
+La entrada ocupa $O((W+n)\rho)$ bits para las máscaras.
+Usamos $E=(m+n)\rho$ para expresar el costo de evaluar una configuración.
+
+Por ejemplo, \archivo{Problema([[1, 2], [4, 3]], [5, 2], 3)} tiene dos
+categorías. La tupla $(0,0)$ une \archivo{0b001} y \archivo{0b100} con
+\verb+|+. Obtiene \archivo{0b101}. Cubre la exigencia 5 y deja por fuera
+la 2. Resuelve una de dos instancias, con precisión $1/2$.
+
+\begin{api}
+\archivo{Problema} & Cobertura, exigencias, $\rho$ & Problema con $m,k,K,n$ & $O(m)$ \\
+\archivo{tam_espacio} & Problema & $A$ & $O(m)$ \\
+\archivo{configuraciones} & Problema & Iterador de tuplas & $O(W+mA)$ al agotarlo \\
+\archivo{reglas} & Tupla de opciones & Máscara de reglas cubiertas & $O(m\rho)$ \\
+\archivo{resueltas}, \archivo{precision} & Tupla de opciones &
+Conteo o fracción & $O(E)$ \\
+\archivo{contar_resueltas} & Exigencias y cobertura & Conteo de inclusiones & $O(n\rho)$ \\
+\archivo{mascara} & $s$ índices de reglas & Entero con esos bits activos & $O(s\rho)$ \\
+\end{api}
+
+Unión, complemento y prueba de inclusión cuestan $O(\rho)$ cada uno
+en el modelo de bits. El código prueba \verb|R & ~S == 0|
+para detectar si $R$ queda dentro de $S$. Para productos, índices y
+contadores, las tablas usan costo unitario aritmético.
+
+\subsection{\modulo{instancias.py}}
+\begin{enunafrase}
+Cada generador devuelve un \archivo{Problema}. Los que usan azar crean un
+generador local a partir de la semilla recibida.
+\end{enunafrase}
+
+\begin{api}
+\archivo{aleatoria} & $k,n,\rho$, semilla, probabilidad y máximo $s$ &
+Coberturas y exigencias aleatorias & $O((W\rho+ns)\rho)$ \\
+\archivo{base} & Semilla, 0 por defecto & 144 configs., 150 instancias, 24 reglas & $O(1)$ con tamaños fijos \\
+\archivo{con_temperatura} & Problema, semilla, probabilidad & Tres opciones nuevas, mismas exigencias & $O(m+\rho^2)$ \\
+\archivo{una_regla} & $k,n,\rho$, semilla, probabilidad & Una regla por instancia & $O((W\rho+n)\rho)$ \\
+\archivo{peor_caso_poda} & $m,K,n$ con $K\ge 2$ & Dos reglas incompatibles & $O(mK+n)$ \\
+\archivo{contraejemplo} & $q$ copias, $m\ge 2$ & Trampa de valor 1, óptimo $q$ si $q\ge 1$ & $O(m^2+q)$ \\
+\end{api}
+
+En la base $k=(4,3,3,2,2)$. La sexta categoría triplica $A$ a 432.
+En el peor caso de poda, dos opciones de la última categoría cubren por
+separado las dos reglas que exige cada instancia.
+
+\section{Parte 1. Algoritmos exactos y heurísticas}
+\begin{enunafrase}
+Fuerza bruta da el óptimo de referencia. Backtracking obtiene el mismo valor con poda.
+\end{enunafrase}
+
+\subsection{\modulo{exacto.py}}
+\begin{enunafrase}
+La cota supone que las categorías restantes aportan todas sus opciones a la vez.
+\end{enunafrase}
+
+\begin{api}
+\archivo{fuerza_bruta} & Problema & Configuración y aciertos óptimos & $O(AE)$ \\
+\archivo{uniones_restantes} & Problema & Unión por sufijo de categorías & $O(W\rho)$ \\
+\archivo{backtracking} & Problema, \archivo{ordenar} & Configuración, aciertos y nodos & Véase abajo \\
+\archivo{nodos_maximos} & Problema & Tamaño del árbol completo & $O(m)$ \\
+\end{api}
+
+\begin{enumerate}
+\item Calcular las uniones de atrás hacia adelante. El sufijo posterior a
+  la última categoría queda vacío, así que en una hoja la cota es exacta.
+\item Calcular las cotas de todos los hijos de cada nodo expandido. El
+  contador incluye la raíz y cada hijo al que se calculó cota, incluso si
+  se poda. La raíz cuenta sin calcular su cota.
+\item Visitar los hijos en orden de catálogo o, con \archivo{ordenar=True},
+  por cota descendente. El ordenamiento conserva el orden de los empates.
+\item Podar si la cota es menor o igual que el mejor valor \emph{actual}.
+  Un hermano visitado antes puede haber subido ese valor.
+\end{enumerate}
+
+Si se cuentan $V$ nodos, el costo incluye $O(W\rho+Vn\rho)$ para las
+máscaras y cotas, hasta $O(V\log K)$ si se ordena, y $O(m)$ por copia de
+una configuración que mejora el óptimo provisional. Hay a lo sumo
+$\min(n+1,A)$ copias. Con $k_j\ge 2$ el árbol tiene menos de $2A$ nodos y,
+sin ordenar, el peor caso cuesta $O(An\rho)$.
+
+\subsection{\modulo{reduccion.py}}
+\begin{enunafrase}
+Cada variable de 3-SAT se vuelve una categoría binaria y cada cláusula se
+vuelve una regla que exige exactamente una instancia.
+\end{enunafrase}
+
+\begin{api}
+\archivo{desde_3sat} & $m$ variables, $h$ cláusulas & Problema para el umbral $h$ & $O(m+h^2)$ en bits \\
+\archivo{asignacion_desde_config} & Tupla de opciones & Lista de booleanos & $O(m)$ \\
+\archivo{config_desde_asignacion} & Asignación booleana & Tupla de 0 y 1 & $O(m)$ \\
+\archivo{satisface} & Cláusulas, asignación & Booleano & $O(h)$ \\
+\archivo{sat_fuerza_bruta} & $m$ y cláusulas & Asignación válida o \archivo{None} & $O(2^m(m+h))$ \\
+\archivo{formula_aleatoria} & $m\ge 3$, $h$, semilla & $m$ y cláusulas de tres literales & $O(h)$ \\
+\end{api}
+
+Un literal $\pm j$ señala la variable $j$. La opción 0 representa falso
+y la 1 verdadero. La opción cubre el bit $i$ si vuelve verdadero un
+literal de la cláusula $i$. El umbral $h$ se compara con el conteo que
+devuelve el exacto. La construcción manipula $O(h)$ literales con máscaras de hasta $h$ bits.
+Una representación de ancho fijo ocupa $O((m+h)h)$ bits. El juez de 3-SAT
+prueba asignaciones directamente para verificar ambos sentidos.
+
+\subsection{\modulo{heuristicas.py}}
+\begin{enunafrase}
+Coordenadas mejora una configuración completa. La pasada voraz construye
+una configuración desde cero y fija cada categoría una sola vez.
+\end{enunafrase}
+
+\begin{api}
+\archivo{busqueda_coordenadas} & Problema, inicio, tope de pasadas opcional &
+Configuración, aciertos, historial & $O((1+IW)E)$ \\
+\archivo{voraz} & Problema & Configuración y aciertos & $O(Wn\rho+E)$ \\
+\end{api}
+
+$I$ cuenta las pasadas realizadas. Cada pasada de coordenadas evalúa
+$W$ opciones, incluida la actual en cada categoría, y cambia la opción
+solo si sube el puntaje. Una pasada completa sin mejora certifica un
+óptimo local de un cambio. El historial empieza con la evaluación inicial.
+
+La pasada voraz compara opciones con la cobertura parcial que acumula.
+Elige el menor índice en caso de empate. La garantía de $1/2$ aplica a
+esta pasada y a instancias que exigen una sola regla.
+
+\subsection{\modulo{metaheuristicas.py}}
+\begin{enunafrase}
+Recocido y genético registran el mejor valor después de cada evaluación del presupuesto.
+\end{enunafrase}
+
+\begin{api}
+\archivo{config_al_azar} & Problema, generador & Tupla uniforme & $O(m)$ \\
+\archivo{mutar} & Tupla, $k$, generador & Tupla con un cambio posible & $O(m+K)$ \\
+\archivo{cruzar} & Dos tuplas, generador & Hijo que hereda por categoría & $O(m)$ \\
+\archivo{torneo} & Población, generador & Mejor de dos sorteados & $O(1)$ \\
+\archivo{recocido_simulado} & Problema, semilla, $F$, temperatura y enfriamiento &
+Mejor configuración, aciertos e historial & $O(F(E+m+K))$ \\
+\archivo{genetico} & Problema, semilla, $F$, población y tasa de mutación &
+Mejor configuración, aciertos e historial & $O(F(E+m+K))$ \\
+\end{api}
+
+\begin{enumerate}
+\item \textbf{Mutación.} Sortear una categoría entre las que tienen al menos
+  dos opciones. Sortear una opción distinta de la actual. Si ninguna
+  categoría admite un cambio, devolver la misma tupla.
+\item \textbf{Recocido.} Empezar al azar. Aceptar siempre un vecino igual
+  o mejor y aceptar uno peor con probabilidad $\exp(d/T)$, donde $d$ es
+  el cambio en aciertos. La temperatura parte de 2, se multiplica por
+  $0.995$ por defecto y tiene piso $10^{-12}$.
+\item \textbf{Genético.} Evaluar la población inicial, de hasta 20 por
+  defecto. Copiar el mejor sin reevaluarlo. Llenar la siguiente generación
+  con dos torneos de tamaño dos, cruce uniforme y mutación con
+  probabilidad $0.2$ por defecto. La última generación puede quedar incompleta.
+\end{enumerate}
+
+Las dos funciones requieren $F\ge 1$. El genético requiere una población
+de al menos dos para que queden puestos para hijos después del élite.
+
+\section{Parte 2. Oráculo sintético}
+\begin{enunafrase}
+El simulador asigna un índice a cada configuración y genera aciertos y fallos con ruido.
+\end{enunafrase}
+
+\subsection{\modulo{ruidoso.py}}
+\begin{enunafrase}
+\archivo{OraculoRuidoso} calcula una matriz booleana de $A$ por $n$.
+La misma matriz define las probabilidades y suministra los datos de cada consulta.
+\end{enunafrase}
+
+\begin{api}
+\archivo{OraculoRuidoso} & Problema, $\epsilon,\delta$, semilla &
+Simulador con matriz, vector $p$ y contadores & $O(AE)$ \\
+\archivo{consultar} & Brazo, $t$ consultas y modo de muestreo & Número de aciertos &
+$O(t+1)$ con reemplazo \\
+\archivo{mejores} & Simulador & Conjunto de índices óptimos & $O(A)$ \\
+\archivo{arrepentimiento} & Brazo $c$ & $\max p-p_c$ & $O(A)$ \\
+\archivo{mejores_k} & $a$ puntajes, $k$, generador & Índices de los $k$ mayores & $O(a\log(2a))$ \\
+\archivo{plan_eliminacion} & $A,n_0,n$ & Rondas, brazos, muestra y gasto & $O(\log(2A))$ \\
+\archivo{reparto_uniforme} & Oráculo, $B$ & Brazo y consultas usadas & $O(B+A\log(2A))$ \\
+\archivo{eliminacion_sucesiva} & Oráculo, $n_0$ & Brazo y consultas usadas &
+$O(Q+An+A\log(2A))$ \\
+\archivo{sequential_halving} & Oráculo, $B$ & Brazo y consultas usadas & $O(B+A\log(2A))$ \\
+\archivo{ucb1} & Oráculo, $B$ & Brazo y consultas usadas & $O(BA+A\log(2A))$ \\
+\archivo{cota_uniforme} & Vector $p$, $B$ & Cota de error truncada en 1 & $O(A)$ \\
+\archivo{h2} & Vector $p$, $A\ge 2$ & Dificultad $H_2$ & $O(A\log(2A))$ \\
+\archivo{cota_sequential_halving} & Vector $p$, $A\ge 2$, $B$ & Cota truncada en 1 & $O(A\log(2A))$ \\
+\end{api}
+
+$Q$ es el total del plan de eliminación. Para muestreo sin reemplazo
+se usa la cota conservadora $O(n+t)$ por llamada a NumPy. Los costos de
+los algoritmos parten de un oráculo ya construido e incluyen ordenar
+puntajes cuando se usa \archivo{mejores_k}. Su clave principal es el
+puntaje. Una clave aleatoria resuelve empates sin favorecer índices bajos.
+
+\begin{enumerate}
+\item \textbf{Uniforme.} Dar $\lfloor B/A\rfloor$ consultas a cada brazo.
+  Conservar el resto sin gastar. Si todos tienen cero consultas, sortear.
+\item \textbf{Eliminación sucesiva.} Muestrear instancias distintas por
+  brazo y ronda con una muestra nueva de tamaño $\min(n_0 2^r,n)$.
+  Conservar $\lfloor a/2\rfloor$ brazos. La base con $n_0=1$ usa 7 rondas
+  y 976 consultas, según la Tabla 2.1 del enunciado.
+\item \textbf{Sequential Halving.} Fijar $R=\lceil\log_2 A\rceil$.
+  Con $a$ brazos vivos, consultar $\lfloor B/(aR)\rfloor$ veces por
+  brazo y conservar $\lceil a/2\rceil$. Cada ronda compara sus propios aciertos.
+\item \textbf{UCB1.} Dar una consulta inicial en orden aleatorio mientras
+  alcance el presupuesto. Recalcular todos los índices cada turno.
+  Recomendar el brazo más jugado para evitar premiar una media alta con
+  pocas observaciones. Desempatar por media y luego al azar.
+\end{enumerate}
+
+Las cotas usan las brechas $\max p-p_c$. Si dos brazos empatan en el
+máximo, la cota uniforme vale 1 y $H_2$ es infinito para Sequential Halving.
+
+\section{Búsqueda y evaluación con el oráculo real}
+\begin{enunafrase}
+La campaña mide configuraciones sobre 100 instancias de búsqueda.
+El notebook 01 aplica después una regla de robustez por lote para decidir la entrega.
+\end{enunafrase}
+
+\subsection{\modulo{busqueda_real.py}}
+\begin{enunafrase}
+El procedimiento quedó fijado antes de la primera consulta. Dentro de la
+campaña la validación solo se registra y queda fuera de la selección. La
+decisión final del notebook 01 (sección 8) sí la usa, como veto.
+\end{enunafrase}
+
+\begin{enumerate}[start=0]
+\item \textbf{Volver a medir finalistas.} Evaluar la entrega anterior y
+  otros tres finalistas con las 100 instancias de búsqueda.
+\item \textbf{Moverse por coordenadas.} Partir de \archivo{ENTREGA_1}.
+  Recorrer \archivo{rol}, \archivo{estrategia}, \archivo{formato},
+  \archivo{estilo} y \archivo{cierre}, con ocho opciones por ranura.
+  Omitir la opción vigente y adoptar una candidata apenas mejora.
+  Parar tras una pasada sin mejora, tres pasadas o el aviso de presupuesto.
+\item \textbf{Elegir en búsqueda.} Conservar la mejor configuración
+  alcanzada por coordenadas. El empate conserva la vigente.
+  Los cuatro finalistas quedan registrados como referencia.
+\item \textbf{Validar.} Evaluar la elegida y \archivo{ENTREGA_1} sobre
+  las 87 instancias de validación.
+\item \textbf{Probar temperatura.} Medir la elegida con $0.3$ y $0.7$
+  sobre las mismas 100 instancias de búsqueda.
+\end{enumerate}
+
+Sea $L$ el número de instancias de una medición, $U$ el tamaño del
+registro emitido y $G$ el tiempo de la caja negra en esa llamada.
+Las sumas recorren las mediciones del procedimiento.
+
+\begin{api}
+\archivo{Contador} & Oráculo, ruta del registro & Contador y registro reiniciado & $O(1)$ de control \\
+\archivo{Contador.alcanza} & Número de pares a reservar & Si caben bajo el tope & $O(1)$ \\
+\archivo{Contador.medir} & Etapa, configuración, instancias & Aciertos, una fila JSONL & $O(G+L+U)$ \\
+\archivo{coordenadas} & Contador, instancias, inicio & Configuración, aciertos y aviso & $O(\sum(G+L+U))$ \\
+\archivo{campana} & Oráculo, búsqueda, validación, carpeta & Diccionario y resumen JSON & $O(\sum(G+L+U))$ \\
+\archivo{segundo_arranque} & Oráculo, búsqueda, carpeta & Diccionario y resumen JSON & $O(\sum(G+L+U))$ \\
+\end{api}
+
+\archivo{segundo_arranque} es una etapa añadida después de la campaña.
+Repite \archivo{coordenadas} desde el mejor de los otros tres finalistas,
+según los aciertos que dejó \archivo{resumen.json}. Su contador arranca en
+las consultas que ya gastó la campaña, de modo que el tope de 12\,000 es
+uno solo. Escribe \archivo{consultas_segundo_arranque.jsonl} y
+\archivo{resumen_segundo_arranque.json}.
+
+El tope se comprueba antes de cada candidata de \archivo{coordenadas}. Las
+etapas fijas (finalistas, validación y temperaturas) suman como mucho 774
+consultas y se ejecutan sin esa comprobación.
+
+\archivo{Contador.medir} resta el tamaño anterior del caché al nuevo.
+Esa diferencia suma a \archivo{nuevas}. Suma \archivo{r.n} menos la
+diferencia a \archivo{reusadas}. Mide el tiempo transcurrido alrededor
+de cada evaluación y escribe una línea al terminarla.
+
+\subsection{Interfaces del curso}
+\begin{enunafrase}
+El código propio usa las interfaces públicas del curso para cargar datos,
+generar respuestas y verificar restricciones.
+\end{enunafrase}
+
+\begin{api}
+\archivo{cargar_modelo} & Alias o ID de Hugging Face & Modelo, tokenizador y nombre & Depende del modelo \\
+\archivo{cargar_datos} & Ruta JSON & Lista de instancias & $O(J)$ para $J$ bytes \\
+\archivo{dividir} & Lista de $L$ instancias & Búsqueda y validación & $O(L)$ \\
+\archivo{Oraculo.evaluar} & Configuración, lista, semilla & Precisión, tamaño y fallos & $G$ \\
+\archivo{Oraculo.validar} & Configuración, muestra opcional & Resultado en validación & $G$ más resumen \\
+\archivo{entrega} & Grupo, configuración, semana, ruta & JSON de entrega & $O(J)$ para $J$ bytes \\
+\end{api}
+
+\subsection{Registro de consultas y resumen}
+\begin{enunafrase}
+El JSONL registra una medición por línea. El resumen agrega la campaña.
+El caché guarda el texto completo de cada respuesta.
+\end{enunafrase}
+
+\textbf{\archivo{evidencias/real/consultas.jsonl}}. Cada fila es un objeto JSON.
+
+\begin{tabla}
+\begin{tabular}{@{}L{.30\linewidth}L{.66\linewidth}@{}}
+\toprule Campo & Significado \\ \midrule
+\archivo{etapa} & Etiqueta, por ejemplo \archivo{entrega1}, \archivo{inicio} o \archivo{pasada1-rol}. \\
+\archivo{config} & Diccionario de cinco índices y temperatura. \\
+\archivo{instancias} & Número de instancias de esa evaluación. \\
+\archivo{aciertos} & Precisión por tamaño, redondeada a entero. \\
+\archivo{nuevas} & Entradas añadidas al caché durante la evaluación. \\
+\archivo{segundos} & Tiempo transcurrido en la medición, a dos decimales. \\
+\archivo{ids_fallados} & Lista de identificadores con fallo. \\
+\archivo{familias_falladas} & Conteo por primera familia incumplida. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\textbf{\archivo{evidencias/real/resumen.json}}. Cada campaña escribe un objeto.
+
+\begin{tabla}
+\begin{tabular}{@{}L{.44\linewidth}L{.52\linewidth}@{}}
+\toprule Campo & Significado \\ \midrule
+\archivo{modelo}, \archivo{semilla} & Nombre del modelo y semilla de generación. \\
+\archivo{presupuesto}, \archivo{agotado} & Tope de consultas nuevas y aviso de parada de coordenadas por el tope. \\
+\archivo{instancias_busqueda}\newline
+\archivo{instancias_validacion} & Tamaños de las dos particiones. \\
+\archivo{finalistas_entrega1_busqueda} & Aciertos por finalista anterior en búsqueda. \\
+\archivo{elegida} & Configuración que devolvió coordenadas. \\
+\archivo{aciertos_busqueda_elegida} & Aciertos de esa configuración en búsqueda. \\
+\archivo{aciertos_validacion_entrega1}\newline
+\archivo{aciertos_validacion_elegida} & Aciertos de la anterior y de la elegida en validación. \\
+\archivo{aciertos_busqueda_por_temperatura} & Aciertos de la elegida a $0.3$ y $0.7$. Las claves son cadenas. \\
+\archivo{consultas_nuevas}\newline\archivo{consultas_reusadas} & Totales de pares generados y leídos del caché. \\
+\archivo{segundos_gpu} & Suma de tiempos transcurridos medidos por el contador, con un decimal. \\
+\archivo{gpu}, \archivo{vram_maxima_gb} & Solo al ejecutar el script como programa. Nombre de GPU y máximo asignado por PyTorch, en GB decimales. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\textbf{\archivo{evidencias/real/cache_oraculo.json}}. La clave tiene el formato
+
+\archivo{modelo|id_config|id_instancia|semilla}\par
+Cada valor es una lista JSON de tres elementos, en este orden.
+
+\begin{tabla}
+\begin{tabular}{@{}L{.28\linewidth}L{.68\linewidth}@{}}
+\toprule Posición & Contenido \\ \midrule
+0. Acierto & 1 si cumple todas las restricciones y 0 si falla alguna. \\
+1. Familia violada & Primera familia incumplida o \archivo{null} si acertó. \\
+2. Respuesta & Texto generado completo, tanto en aciertos como en fallos. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\archivo{id_config} es la huella del diccionario con sus claves ordenadas.
+Los cachés de lote 16 y de evaluación usan archivos aparte. La clave
+abarca el modelo, la configuración, la instancia y la semilla.
+
+\subsection{Notebooks y \modulo{preparar_colab.sh}}
+\begin{enunafrase}
+El notebook 01 produce la entrega. El notebook 02 verifica su formato y
+mide esa configuración sobre todas las instancias del archivo seleccionado.
+\end{enunafrase}
+
+\begin{enumerate}
+\item \textbf{Preparar.} Abrir con el proyecto completo en Colab. El script
+  instala paquetes y prepara los verificadores y recursos de idioma. Los
+  archivos del curso no se descargan: vienen en la raíz de la entrega. Los
+  pesos los baja \archivo{cargar_modelo} desde Hugging Face. No hace falta
+  reiniciar el entorno después.
+\item \textbf{Repetir la campaña.} El notebook 01 carga \archivo{qwen17b},
+  separa búsqueda y validación, y llama a \archivo{campana} y a
+  \archivo{segundo_arranque} con salida
+  en \archivo{evidencias/real/repeticion/}. Compara los registros por
+  orden de evaluación y muestra trazas de fallo.
+\item \textbf{Medir robustez.} Ordenar el registro original por aciertos
+  y tomar las cinco primeras configuraciones distintas entre las filas
+  con el tamaño de búsqueda. Añadir \archivo{ENTREGA_1} si no quedó
+  entre las cinco. Medir esas configuraciones con lote 16 en
+  \archivo{cache_lote16.json}.
+\item \textbf{Escribir la entrega.} Maximizar la suma de aciertos de los
+  lotes 96 y 16. En empate, priorizar los aciertos del lote 96 y luego
+  el primer registro en el orden de candidatas. Medir en validación con
+  lote 16 tres configuraciones, en este orden: \archivo{ENTREGA_1}, la
+  elegida por \archivo{campana} y la candidata. Cada una reemplaza a la
+  vigente solo si no queda por debajo de ella (\archivo{veto_en_cadena}).
+  La regla original solo comparaba la candidata con \archivo{ENTREGA_1};
+  se corrigió después de ver su resultado y el cuaderno calcula las dos.
+  Todo queda en \archivo{decision_entrega.json} y la configuración final
+  se guarda en \archivo{entrega.json} mediante \archivo{entrega}.
+\item \textbf{Evaluar el archivo completo.} El notebook 02 comprueba el
+  grupo, la semana, las ranuras y la temperatura. Pasa todas las instancias a
+  \archivo{evaluar}, incluidas las filas \archivo{descartada} del archivo visible.
+  Guarda el resultado en \archivo{evaluacion_entrega.json}. Con otro
+  archivo en \archivo{DATOS}, el caché y el resultado llevan el nombre de
+  ese archivo: el oráculo reconoce una instancia en el caché solo por su
+  \archivo{id}, y dos archivos distintos no deben compartirlo.
+\end{enumerate}
+
+\begin{ojo}
+Las filas de temperaturas alternativas pueden entrar en la lista de
+candidatas porque el paso de robustez filtra por tamaño de la muestra.
+\end{ojo}
+
+\section{Costos y presupuestos}
+\begin{enunafrase}
+Una consulta nueva, el tamaño permitido de un lote y una consulta
+simulada tienen unidades y contadores distintos.
+\end{enunafrase}
+
+\begin{tabla}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{.22\linewidth}L{.24\linewidth}L{.485\linewidth}@{}}
+\toprule Presupuesto & Unidad & Dónde se usa \\ \midrule
+Campaña real & Pares configuración e instancia nuevos que llegan a GPU &
+\archivo{PRESUPUESTO = 12_000} en \archivo{codigo/busqueda_real.py}.
+\archivo{Contador.alcanza} comprueba si caben todas las instancias
+de la candidata antes de medirla en coordenadas. \\
+Memoria de lote & Tamaño del lote por longitud máxima al cuadrado, en tokens\textsuperscript{2} &
+\archivo{presupuesto} y \archivo{lote} de \archivo{Oraculo}. La
+constante \archivo{PRESUPUESTO_ATENCION} vale $8\,000\,000$ por defecto. Este tope estima la memoria de atención.
+La campaña usa $256\,000\,000$ y lote 96. La robustez y el notebook 02
+usan $32\,000\,000$ y lote 16. \\
+Simulador & Consultas Bernoulli & $B$ en \archivo{codigo/ruidoso.py}
+para uniforme, Sequential Halving y UCB1. Eliminación sucesiva fija
+$n_0$ y deriva su gasto del plan. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+La comprobación supone que todas las instancias pueden faltar en caché.
+Las mediciones iniciales, de validación y de temperatura se hacen sin consultar \archivo{alcanza}, por lo que una campaña puede superar el tope.
+
+\section{Supuestos, límites y garantías}
+\begin{enunafrase}
+Cada garantía depende del modelo y de las hipótesis del algoritmo.
+\end{enunafrase}
+
+\subsection{Supuestos del modelo}
+\begin{enunafrase}
+La Parte 2 añade dos probabilidades de error a la evaluación todo o nada.
+\end{enunafrase}
+
+\begin{tabla}
+\begin{tabular}{@{}L{.25\linewidth}L{.71\linewidth}@{}}
+\toprule Supuesto & Alcance \\ \midrule
+Unión de cobertura & Cada opción aporta su máscara fija. Las máscaras
+elegidas se unen para obtener $S(c)$. \\
+Todo o nada & La instancia $i$ cuenta si $R_i\subseteq S(c)$.
+La precisión divide los aciertos entre $n$. \\
+Ruido sintético & $p_c=(1-\epsilon)\Acc(c)+\delta(1-\Acc(c))$.
+$\epsilon$ pierde un acierto y $\delta$ convierte un fallo en acierto.
+Con muestreo con reemplazo se modelan consultas Bernoulli independientes. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\subsection{Límites operativos}
+\begin{enunafrase}
+El espacio exacto crece con las categorías, el muestreo sin reemplazo
+depende de $n$ y la salida real depende de las condiciones de ejecución.
+\end{enunafrase}
+
+\begin{tabla}
+\begin{tabular}{@{}L{.25\linewidth}L{.71\linewidth}@{}}
+\toprule Límite & Efecto \\ \midrule
+Exacto y simulador & El árbol puede crecer exponencialmente con $m$.
+El simulador de la Parte~2 materializa $A$ brazos y $An$ resultados booleanos. \\
+Instancias distintas & Duplicar hasta la ronda final requiere
+$n_0 2^{R-1}\le n$, con $R=\lfloor\log_2 A\rfloor\ge 1$.
+Si falla, el plan usa $\min(n_0 2^r,n)$ por ronda. \\
+Generación real & Cambiar lote o GPU puede cambiar los textos.
+Los cachés permiten auditar las respuestas que se midieron con cada ajuste. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\subsection{Garantías y alcance}
+\begin{enunafrase}
+La poda, la pasada voraz y las cotas de error tienen hipótesis distintas.
+\end{enunafrase}
+
+\begin{tabla}
+\begin{tabular}{@{}L{.25\linewidth}L{.71\linewidth}@{}}
+\toprule Tipo & Resultado \\ \midrule
+Demostrada & Toda completación de un nodo cubre un subconjunto de
+$P\cup U_{>j}$. La cota preserva el valor óptimo.
+La reducción preserva la satisfacibilidad con umbral igual al número de cláusulas. \\
+Demostrada & Con una regla por instancia, la cobertura es submodular.
+Cada ganancia voraz domina la de la opción óptima de esa categoría
+sobre el mismo prefijo. La submodularidad acota la diferencia frente
+al óptimo por la suma de esas ganancias. Así se obtiene el $1/2$.
+Véase Fisher, Nemhauser y Wolsey (1978). \\
+Demostrada & La cota de error del reparto uniforme sigue de Hoeffding
+y la unión de eventos para un mejor brazo único y muestras independientes. \\
+Citada & Karnin, Koren y Somekh (2013) acotan la identificación con Sequential
+Halving de presupuesto fijo. Auer, Cesa-Bianchi y Fischer (2002) acotan
+el arrepentimiento acumulado clásico de UCB1. \\
+Sin garantía general & Coordenadas puede quedar con razón $1/q$ en el
+contraejemplo. El recocido y el genético pueden terminar por debajo del
+óptimo. La recomendación final de UCB1 carece aquí de garantía de identificación. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\section{Pruebas}
+\begin{enunafrase}
+\archivo{pruebas/} verifica los requisitos algorítmicos en CPU.
+El oráculo real se comprueba aparte con los notebooks y sus artefactos.
+\end{enunafrase}
+
+\begin{tabla}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{.26\linewidth}L{.26\linewidth}L{.425\linewidth}@{}}
+\toprule Requisito & Archivo & Qué verifica \\ \midrule
+Exacto y poda, 2.3.1 & \archivo{test_parte1.py} & Compara con fuerza
+bruta con y sin orden. Cuenta nodos en el árbol completo y en
+un ejemplo de 7 frente a 5 nodos. \\
+Reducción, 2.3.2 & \archivo{test_parte1.py} & Contrasta 200 fórmulas con
+un juez de asignaciones. Incluye fórmulas satisfacibles e insatisfacibles
+y revisa las conversiones en ambos sentidos. \\
+Heurísticas, 2.3.3 y 2.5 & \archivo{test_parte1.py} & Verifica $1/2$
+con una regla, trampa y óptimo local, operadores genéticos,
+presupuesto de evaluaciones e historial. \\
+Simulador y presupuesto, 2.4 y 2.5 & \archivo{test_parte2.py} &
+Comprueba ruido, conteos, factibilidad, tabla de 976 consultas,
+repetición con semilla y consumo de los cuatro métodos. \\
+Cotas e identificación, 2.4 & \archivo{test_parte2.py} &
+Comprueba rango, monotonía, empates, $H_2$, arrepentimiento simple
+y una prueba estadística de elección con semillas fijas. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+Ejecutar desde la raíz del proyecto.
+
+\begin{enumerate}
+\item Crear el entorno e instalar las dependencias de CPU.
+\begin{lstlisting}
+python -m venv .venv && .venv/bin/pip install -r requisitos.txt
+\end{lstlisting}
+\item Ejecutar las pruebas.
+\begin{lstlisting}
+.venv/bin/python -m pytest pruebas -q
+\end{lstlisting}
+\end{enumerate}
+
+\section{Reproducibilidad}
+\begin{enunafrase}
+Primero se regeneran las evidencias. Después se generan las tablas y
+se compilan los PDF. Las consultas reales conservan su propio caché.
+\end{enunafrase}
+
+Ejecutar desde la raíz del proyecto con el entorno de CPU.
+
+\begin{enumerate}
+\item Generar los CSV, resúmenes y figuras de ambas partes.
+\begin{lstlisting}
+.venv/bin/python codigo/experimentos_parte1.py
+.venv/bin/python codigo/experimentos_parte2.py
+\end{lstlisting}
+\item Repetir la Parte 2 sobre resultados reales ya medidos, si se requieren.
+\begin{lstlisting}
+.venv/bin/python codigo/parte2_datos_reales.py
+\end{lstlisting}
+\item Generar los fragmentos \LaTeX{} en \archivo{docs/tablas/}.
+\begin{lstlisting}
+.venv/bin/python codigo/tablas.py
+\end{lstlisting}
+\item Compilar el informe, los dos manuales y la bitácora.\par\nopagebreak[4]
+\begin{lstlisting}
+bash docs/compilar.sh
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{\modulo{parte2_datos_reales.py}}
+\begin{enunafrase}
+El script reconstruye aciertos con \archivo{ids_fallados} y simula en CPU con $\epsilon=\delta=0$.
+\end{enunafrase}
+
+\begin{api}
+\archivo{leer_registro} & Los dos JSONL de la búsqueda & Lista de mediciones en orden & $O(J)$ \\
+\archivo{tabla_real} & Registro y datos visibles & Configs., problema y costo & $O(J+MA+An^2)$ \\
+\archivo{figura_busqueda} & Registro y carpeta & \archivo{busqueda_costo} en PDF y PNG & $O(M)$ \\
+\archivo{main} & Tabla y parámetros & CSV, JSON y figuras & $O(P+T+L)$ \\
+\end{api}
+
+$J$ y $L$ son bytes de entrada y salida, $M$ son mediciones, $P$ es preparar
+la tabla y $T$ es simular y graficar.
+
+\subsection{\modulo{tablas.py}}
+\begin{enunafrase}
+Las cifras de los documentos se leen de los fragmentos generados en
+\archivo{docs/tablas/}, con la macro \archivo{dato}.
+\end{enunafrase}
+
+\begin{api}
+\archivo{escribir} & $D$ valores preparados &
+\archivo{numeros.tex}, de $L$ bytes & $O(D\log(2D)+L)$ \\
+\end{api}
+
+\subsection{Semillas, cachés y tiempos}
+\begin{enunafrase}
+Las semillas fijan el azar sintético. El caché conserva las respuestas originales.
+\end{enunafrase}
+
+\begin{tabla}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{.22\linewidth}L{.74\linewidth}@{}}
+\toprule Dónde & Qué se conserva \\ \midrule
+Generación sintética & \archivo{instancias.py}, \archivo{reduccion.py}
+y \archivo{metaheuristicas.py} usan \archivo{random.Random(semilla)}.
+La base usa 0 por defecto. \\
+Simulación & \archivo{OraculoRuidoso} usa \archivo{np.random.default_rng}.
+Semilla, entradas, orden y versiones fijas reproducen el muestreo y los empates. \\
+Generación real & La campaña y los notebooks usan semilla 1.
+Temperatura 0 usa decodificación voraz. Con temperatura positiva la semilla fija el muestreo. \\
+Cachés reales & Usar \archivo{cache_oraculo.json} para la campaña,
+\archivo{cache_lote16.json} para robustez y \archivo{cache_evaluacion.json}
+para la evaluación. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+El notebook 01 estima 5 minutos con caché y 1 hora en una A100 sin él.
+\archivo{docs/compilar.sh} estima 3 minutos para la primera descarga de paquetes.
+
+\section{Extensión de la implementación}
+\begin{enunafrase}
+Reutilizar \archivo{Problema}, el contrato del algoritmo o \archivo{cargar_modelo} según el cambio.
+\end{enunafrase}
+
+\begin{tabla}\footnotesize
+\begin{tabular}{@{}L{.19\linewidth}L{.77\linewidth}@{}}
+\toprule Cambio & Pasos \\
+\midrule
+Familia de instancias &
+1. En \archivo{codigo/instancias.py}, generar un \archivo{Problema} a partir de la semilla.\newline
+2. Verificarlo con fuerza bruta e incorporarlo al experimento correspondiente. \\
+Algoritmo &
+1. Devolver historial por evaluación en Parte 1. En Parte 2, devolver brazo y gasto.\newline
+2. Añadir el método al experimento y comprobar valor o gasto en un caso pequeño. \\
+Alias de modelo &
+1. Elegir un alias de \archivo{ayudas.MODELOS} o resolver un alias propio a un ID público.\newline
+2. Pasarlo como \archivo{MODELO} y ejecutar con GPU y caché separado. \\
+\bottomrule
+\end{tabular}
+\end{tabla}
+
+\end{document}

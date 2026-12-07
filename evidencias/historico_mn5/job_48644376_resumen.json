@@ -1,0 +1,253 @@
+{
+  "job": 48644376,
+  "fase": "cs",
+  "modelo": "local:/gpfs/projects/bsc08/bsc001997/vcfs_1000geno/hilo_integrado_anotacion/tests/heuristic_test/models/qwen17b:1ddb5b89ebc9",
+  "resultado_algoritmo": {
+    "precision": 0.07,
+    "config": {
+      "rol": 3,
+      "estrategia": 1,
+      "formato": 1,
+      "estilo": 4,
+      "cierre": 5,
+      "temperatura": 0.0
+    },
+    "consultas": 780,
+    "reusadas": 840,
+    "llamadas": 73,
+    "segundos": 494.4547312729992,
+    "agotado": false,
+    "extra": {
+      "pasos": [
+        {
+          "pasada": 0,
+          "ranura": "rol",
+          "opcion": 3,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 0,
+          "ranura": "estrategia",
+          "opcion": 1,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 0,
+          "ranura": "formato",
+          "opcion": 1,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 0,
+          "ranura": "estilo",
+          "opcion": 4,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 0,
+          "ranura": "cierre",
+          "opcion": 5,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 1,
+          "ranura": "rol",
+          "opcion": 3,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 1,
+          "ranura": "estrategia",
+          "opcion": 1,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 1,
+          "ranura": "formato",
+          "opcion": 1,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 1,
+          "ranura": "estilo",
+          "opcion": 4,
+          "precision_muestra": 0.1
+        },
+        {
+          "pasada": 1,
+          "ranura": "cierre",
+          "opcion": 5,
+          "precision_muestra": 0.1
+        }
+      ]
+    },
+    "precision_muestra_ultimo": 0.07,
+    "historial": [
+      0.0,
+      0.0,
+      0.05,
+      0.1,
+      0.05,
+      0.0,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.1,
+      0.05,
+      0.1,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.0,
+      0.1,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.0,
+      0.05,
+      0.1,
+      0.1,
+      0.1,
+      0.0,
+      0.0,
+      0.0,
+      0.05,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.1,
+      0.05,
+      0.1,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.0,
+      0.05,
+      0.0,
+      0.0,
+      0.0,
+      0.1,
+      0.05,
+      0.05,
+      0.05,
+      0.1,
+      0.0,
+      0.05,
+      0.1,
+      0.1,
+      0.1,
+      0.0,
+      0.0,
+      0.07,
+      0.07
+    ]
+  },
+  "validacion": {
+    "config": {
+      "rol": 3,
+      "estrategia": 1,
+      "formato": 1,
+      "estilo": 4,
+      "cierre": 5,
+      "temperatura": 0.0
+    },
+    "precision": 0.1,
+    "n": 30,
+    "trazas_3_sin_respuestas": [
+      {
+        "id": 711,
+        "violo": "keywords:no_adjacent_consecutive"
+      },
+      {
+        "id": 677,
+        "violo": "language:response_language"
+      },
+      {
+        "id": 352,
+        "violo": "last_word:last_word_sent"
+      }
+    ]
+  },
+  "recursos": {
+    "estado_job": "success (exit=0)",
+    "slurm_job_id": "48644376",
+    "host": null,
+    "started_utc": "2026-11-06T15:01:36.137414+00:00",
+    "ended_utc": "2026-11-06T15:10:53.683572+00:00",
+    "elapsed_seconds": 557.546,
+    "samples": 269,
+    "allocated_cpus": 20,
+    "cpu_seconds_observed": 531.34,
+    "cpu_percentage_of_allocation_observed": {
+      "max": 8.842,
+      "mean": 4.788
+    },
+    "rss_aggregate_mib": {
+      "max": 2286.637,
+      "mean": 1802.232
+    },
+    "gpu_memory_job_mib": {
+      "max": 8038.0,
+      "mean": 6187.02
+    },
+    "gpu_memory_device_mib": {
+      "max": 8049.0,
+      "mean": 6198.328
+    },
+    "gpu_utilization_device_pct": {
+      "max": 98.0,
+      "mean": 83.02
+    },
+    "gpu_power_device_w": {
+      "max": 359.32,
+      "mean": 261.857
+    },
+    "gpu_temperature_device_c": {
+      "max": 54.0,
+      "mean": 49.498
+    },
+    "gpu_device_energy_wh_estimate": 38.031,
+    "gpu_uuids_seen": [
+      "GPU-874d2473-29c5-0ef2-bb49-04f800620a9f"
+    ],
+    "notas": [
+      "RSS agregada suma procesos y puede contar memoria compartida varias veces; no es USS.",
+      "La memoria GPU por PID se atribuye al job cuando nvidia-smi expone procesos visibles.",
+      "La utilización, temperatura, potencia y memoria GPU de dispositivo NO son exclusivas del job.",
+      "Los máximos son observados por muestreo; picos entre muestras pueden no aparecer.",
+      "Un valor null significa no disponible, no cero."
+    ],
+    "busqueda": {
+      "consultas_nuevas": 780,
+      "algoritmos": {
+        "3 coordenadas": {
+          "precision": 0.07,
+          "segundos": 494.4547312729992,
+          "consultas": 780,
+          "reusadas": 840,
+          "agotado": false
+        }
+      }
+    },
+    "validacion": {
+      "precision": 0.1,
+      "n": 30
+    }
+  }
+}
